@@ -6,6 +6,7 @@
 //
 
 import AVFoundation
+import os
 import SwiftUI
 
 @main
@@ -15,12 +16,14 @@ struct TickerWatchApp: App {
     init() {
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, options: .allowBluetoothA2DP)
-            try AVAudioSession.sharedInstance().setActive(true)
         } catch {
-            print(error.localizedDescription)
+            Logger(subsystem: Bundle.main.bundleIdentifier ?? "Ticker", category: "audio")
+                .error("Audio session configuration failed: \(error.localizedDescription)")
         }
-        // Created once the audio session is configured.
-        _session = State(initialValue: ActivitySession(host: WatchRuntimeHost()))
+        // Activates asynchronously: activating synchronously here would block launch.
+        let cuePlayer = CuePlayer()
+        cuePlayer.activateAudio()
+        _session = State(initialValue: ActivitySession(host: WatchRuntimeHost(), cuePlayer: cuePlayer))
     }
 
     var body: some Scene {

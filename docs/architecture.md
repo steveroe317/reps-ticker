@@ -32,6 +32,7 @@ Core/                        Shared by both app targets
   CuePlaying.swift           Protocol for producing cues
   CuePlayer.swift            Produces cues: tones via SoundEffects, speech via AVSpeechSynthesizer,
                              haptics via WKInterfaceDevice on the watch (ignored on iOS)
+  AudioSessionGate.swift     Activates the audio session asynchronously; holds sounds until active
   SoundEffects.swift         Preloaded AVAudioPlayers, keyed by Tone
   Audio.swift                AVAudioPlayer.bundledWAV(named:)
   RuntimeHost.swift          Protocol: keep the app running for an activity
@@ -45,11 +46,11 @@ Core/                        Shared by both app targets
   StopCounting.swift         App Intent: stop
   IntentMessages.swift       Counters the intents bump for the views to observe
 Ticker/                      iOS target
-  TickerApp.swift            Audio session setup; owns the ActivitySession
+  TickerApp.swift            Audio category; starts audio activation; owns the ActivitySession
   IOSRuntimeHost.swift       Keeps the screen from auto-locking; 3 s lead-in
   ContentView.swift          Text style and background for iOS
 Ticker Watch App/            watchOS target
-  TickerApp.swift            TickerWatchApp: audio session setup; owns the ActivitySession
+  TickerApp.swift            TickerWatchApp: audio category; starts activation; owns the session
   WatchRuntimeHost.swift     Holds a WKExtendedRuntimeSession; 5 s lead-in
   ContentView.swift          The watch's root view; scrolls
 TickerTests/                 Swift Testing unit tests for schedules and the session
@@ -152,7 +153,18 @@ can be paused again the same way.
 | Lead-in | 3 s | 5 s, giving the speech synthesizer time to start |
 | Timing starts | immediately | when the extended runtime session starts; the first second's label and "ready" are shown and spoken at once |
 | Audio category | `.playAndRecord`, `.allowBluetoothA2DP` | `.playback`, `.allowBluetoothA2DP` |
+| Audio activation | `activate(options:)` on iOS 27+; `setActive(true)` on another thread on iOS 26 | `activate(options:)` |
 | Fonts | `.largeTitle` text; 90 pt symbol; brown background | default (`.body`) text; 36 pt symbol |
+
+**Audio activation never blocks the main thread.** `setActive(true)` is synchronous, and so is
+the implicit activation `AVAudioPlayer.play()` and `AVSpeechSynthesizer.speak(_:)` perform on an
+inactive session; Xcode flags both as hang risks. Instead, each `TickerApp` sets the category
+and asks `CuePlayer` to activate at launch, and `CuePlayer` sends tones and speech through an
+`AudioSessionGate`: they play at once while the session is active, and otherwise wait, in
+order, for an asynchronous activation. An interruption (Siri, a call) or a media-services reset
+marks the session inactive, so the next cue reactivates it first. A failed activation drops the
+waiting sounds rather than activating synchronously, and the next cue retries. Haptics skip the
+gate. The session is never deactivated (see Phase 4 in the plan).
 
 If watchOS ends the extended runtime session early, the session stops the activity as if the
 user had pressed Stop.

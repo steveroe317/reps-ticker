@@ -132,6 +132,13 @@ committing to automatic chaining (still rejected, see Open / deferred).
   and stretch holds release it between cues.
 - Audio session configuration moves out of `TickerApp.init` into `ActivitySession.start()`,
   so an intent-launched activity cannot begin before audio is configured.
+- *Done ahead of Phase 4 (2026-12-01):* activation is asynchronous. `AudioSessionGate` uses
+  `activate(options:)` (iOS 27+, watchOS) or an off-main `setActive(true)` (iOS 26), holds
+  tones and speech until the session is active, and reactivates after an interruption — this
+  fixed Xcode's AVAudioSession Hang Risk warnings. Deactivation for ducking should likewise use
+  `deactivate(options: .notifyOthersOnDeactivation)` on iOS 27+ / watchOS 27+, or an off-main
+  `setActive(false, options: .notifyOthersOnDeactivation)` on 26, and only after the last
+  spoken cue has finished, so "N completed" and "stretch finished" aren't cut off.
 
 ### iPhone screen
 
