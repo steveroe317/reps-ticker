@@ -39,8 +39,8 @@ struct RestScheduleTests {
         ])
     }
 
-    @Test func finishesWithRestFinished() {
-        #expect(schedule.finishCues == [.speak("rest finished")])
+    @Test func finishesWithRestFinishedAndATap() {
+        #expect(schedule.finishCues == [.speak("rest finished"), .haptic(.success)])
     }
 
     @Test func stoppingIsSilent() {

@@ -9,22 +9,28 @@ import Foundation
 /// the platform runtime while it lasts.
 ///
 /// The app creates one session and shares it through the environment. Views read it and call
-/// `startReps()`, `startRest()`, and `stop()`; they never own it.
+/// `startReps()`, `startRest()`, `startStretch(hold:)`, `pause()`, `resume()`, and `stop()`;
+/// they never own it.
 @Observable
 final class ActivitySession {
     /// The running activity, or `nil` when idle.
     private(set) var activity: Activity?
-    /// The label for the current second, such as "Ready 3", "Engage", or "Rest".
+    /// The label for the current second, such as "Ready 3", "Engage", "Rest", or "Left 42".
     private(set) var label = ""
-    /// The secondary line for the current second, such as "Reps: 2" or "1:30".
+    /// The secondary line for the current second, such as "Reps: 2", "1:30", or "Round 2 of 3".
     private(set) var detail = ""
     /// Completed cycles of the current activity: reps, for the rep counter.
     private(set) var count = 0
     /// Reps completed in the last rep activity that was stopped or handed off.
     private(set) var lastReps = 0
+    /// Whether the running activity is paused.
+    private(set) var isPaused = false
 
-    /// Whether an activity is running.
+    /// Whether an activity is running, paused or not.
     var isActive: Bool { activity != nil }
+
+    /// Whether the running activity can be paused: only the stretch routine.
+    var canPause: Bool { activity == .stretch }
 
     @ObservationIgnored private let host: any RuntimeHost
     @ObservationIgnored private let cuePlayer: any CuePlaying
@@ -38,6 +44,9 @@ final class ActivitySession {
     /// hold do nothing.
     @ObservationIgnored private var hold = 0
     @ObservationIgnored private var runtime = RuntimeState.released
+    /// How long a pause may last before the activity stops.
+    @ObservationIgnored private let pauseLimit: Duration
+    @ObservationIgnored private var pauseLimitTask: Task<Void, Never>?
 
     /// Where the platform runtime stands. One hold spans a run of activities handed off from
     /// one to the next.
@@ -50,9 +59,16 @@ final class ActivitySession {
     /// - Parameters:
     ///   - host: keeps the app running during an activity.
     ///   - cuePlayer: plays every activity's cues, for the life of the app.
-    init(host: any RuntimeHost, cuePlayer: any CuePlaying = CuePlayer()) {
+    ///   - pauseLimit: how long a pause may last before the activity stops, so a forgotten
+    ///     pause doesn't hold the platform runtime.
+    init(
+        host: any RuntimeHost,
+        cuePlayer: any CuePlaying = CuePlayer(),
+        pauseLimit: Duration = .seconds(300)
+    ) {
         self.host = host
         self.cuePlayer = cuePlayer
+        self.pauseLimit = pauseLimit
     }
 
     /// Starts counting reps. Does nothing if reps are already running.
@@ -63,6 +79,11 @@ final class ActivitySession {
     /// Starts a rest. Restarts it from 0:00 if a rest is already running.
     func startRest() {
         start(.rest())
+    }
+
+    /// Starts a stretch routine. Restarts it from the beginning if a stretch is already running.
+    func startStretch(hold: StretchHold) {
+        start(.stretch(hold: hold, leadIn: host.leadIn))
     }
 
     /// Starts an activity, handing off from any that is running.
@@ -83,9 +104,51 @@ final class ActivitySession {
             playStopCues(of: running)
             clearActivity()
         }
+        begin(schedule)
+    }
+
+    /// Pauses the running activity, if it can be paused: stops its clock, shows "Paused" with
+    /// the place it stopped at, and says "paused". The platform runtime is kept, so resuming
+    /// is immediate, but a pause longer than `pauseLimit` stops the activity.
+    func pause() {
+        guard canPause, !isPaused, schedule != nil else { return }
+        run += 1
+        ticker?.cancel()
+        ticker = nil
+        isPaused = true
+        detail = [label, detail].filter { !$0.isEmpty }.joined(separator: " · ")
+        label = "Paused"
+        cuePlayer.play([.speak("paused"), .haptic(.stop)])
+        let run = run
+        let pauseLimit = pauseLimit
+        pauseLimitTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: pauseLimit)
+            } catch {
+                return  // Cancelled by resume, stop, or a hand-off.
+            }
+            guard let self, self.run == run, isPaused else { return }
+            stop()
+        }
+    }
+
+    /// Resumes a paused activity: says "resuming", then continues as the schedule's
+    /// `resuming(at:)` describes — for a stretch hold, a Ready countdown and then the second it
+    /// was paused at.
+    func resume() {
+        guard isPaused, let schedule else { return }
+        pauseLimitTask?.cancel()
+        pauseLimitTask = nil
+        cuePlayer.play([.speak("resuming"), .haptic(.start)])
+        begin(schedule.resuming(at: lastSecond))
+    }
+
+    /// Runs a schedule from its first second, holding or acquiring the platform runtime.
+    private func begin(_ schedule: Schedule) {
         run += 1
         self.schedule = schedule
         activity = schedule.activity
+        isPaused = false
         lastSecond = -1
         count = 0
         advance(to: 0)
@@ -108,13 +171,14 @@ final class ActivitySession {
     }
 
     /// Moves the activity to a whole second since its clock started, updating the label,
-    /// detail, and count and playing that second's cues.
+    /// detail, and count and playing that second's cues. After a resume, seconds count from
+    /// the resume, through the resumed schedule. Ignored while paused.
     ///
     /// Seconds at or before the last one advanced to are ignored, so a late tick skips the
     /// cues it missed rather than playing them late. Finishes a non-repeating schedule that has
     /// reached its end. Called by the ticker; internal so tests can drive time directly.
     func advance(to second: Int) {
-        guard isActive, let schedule, second > lastSecond else { return }
+        guard isActive, !isPaused, let schedule, second > lastSecond else { return }
         lastSecond = second
         count = schedule.completedCycles(at: second)
         guard let step = schedule.step(at: second) else {
@@ -167,7 +231,7 @@ final class ActivitySession {
             onReady: { [weak self] in
                 guard let self, self.hold == hold else { return }
                 runtime = .ready
-                if isActive {
+                if isActive, !isPaused {
                     startTicking(run: run)
                 }
             },
@@ -190,8 +254,11 @@ final class ActivitySession {
         run += 1
         ticker?.cancel()
         ticker = nil
+        pauseLimitTask?.cancel()
+        pauseLimitTask = nil
         schedule = nil
         activity = nil
+        isPaused = false
     }
 
     private func end() {

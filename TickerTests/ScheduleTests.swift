@@ -60,6 +60,85 @@ struct ScheduleTests {
         #expect(labels == ["L 0/2", "L 1/1", "C0", "C0", "C1", "C1", "C2"])
     }
 
+    // MARK: Resuming
+
+    /// A (3 s, in place) · B (4 s, after a 2 s lead-in) · C (2 s, from its start).
+    private var resumable: Schedule {
+        Schedule(
+            activity: .stretch,
+            leadIn: [],
+            body: [
+                Segment(
+                    duration: 3,
+                    label: { "A \($0.offset)/\($0.remaining)" },
+                    cues: { $0.offset == 0 ? [.speak("a")] : [] }
+                ),
+                Segment(
+                    duration: 4,
+                    label: { "B \($0.offset)/\($0.remaining)" },
+                    cues: { position in
+                        switch position.offset {
+                        case 0: [.tone(.high)]
+                        case 2: [.speak("b2")]
+                        default: []
+                        }
+                    },
+                    resume: .afterLeadIn(
+                        Segment(duration: 2, label: "L", startCues: [.speak("lead")]),
+                        continueCues: [.tone(.high), .haptic(.start)]
+                    )
+                ),
+                Segment(duration: 2, label: "C", startCues: [.speak("c")], resume: .fromStart),
+            ],
+            repeats: false,
+            stopCues: { _ in [.speak("stopped")] },
+            finishCues: [.speak("done")]
+        )
+    }
+
+    private func labels(of schedule: Schedule) -> [String?] {
+        (0..<(schedule.duration ?? 0)).map { schedule.step(at: $0)?.label }
+    }
+
+    @Test func resumingInPlaceContinuesAtTheSameSecond() {
+        let resumed = resumable.resuming(at: 1)
+        #expect(labels(of: resumed) == ["A 1/2", "A 2/1", "B 0/4", "B 1/3", "B 2/2", "B 3/1", "C", "C"])
+        #expect(resumed.step(at: 0)?.cues == [])
+        #expect(resumable.resuming(at: 0).step(at: 0)?.cues == [.speak("a")])
+    }
+
+    @Test func resumingAfterALeadInContinuesWithItsCues() {
+        let resumed = resumable.resuming(at: 5)
+        #expect(labels(of: resumed) == ["L", "L", "B 2/2", "B 3/1", "C", "C"])
+        #expect(resumed.step(at: 0)?.cues == [.speak("lead")])
+        #expect(resumed.step(at: 2)?.cues == [.tone(.high), .haptic(.start), .speak("b2")])
+    }
+
+    @Test func resumingAtASegmentsStartDoesNotRepeatACue() {
+        let resumed = resumable.resuming(at: 3)
+        #expect(resumed.step(at: 2)?.cues == [.tone(.high), .haptic(.start)])
+    }
+
+    @Test func resumingFromStartRestartsTheSegment() {
+        let resumed = resumable.resuming(at: 8)
+        #expect(labels(of: resumed) == ["C", "C"])
+        #expect(resumed.step(at: 0)?.cues == [.speak("c")])
+    }
+
+    @Test func resumingKeepsTheActivityAndItsEndings() {
+        let resumed = resumable.resuming(at: 4)
+        #expect(resumed.activity == .stretch)
+        #expect(!resumed.repeats)
+        #expect(resumed.stopCues(0) == [.speak("stopped")])
+        #expect(resumed.finishCues == [.speak("done")])
+    }
+
+    @Test func aResumedScheduleCanBeResumedAgain() {
+        let resumed = resumable.resuming(at: 5).resuming(at: 3)
+        #expect(labels(of: resumed) == ["L", "L", "B 3/1", "C", "C"])
+        #expect(resumed.step(at: 2)?.cues == [.tone(.high), .haptic(.start)])
+    }
+
     @Test func emptySequenceEndsImmediately() {
         let schedule = Schedule.sequence(.rest, segments: [], finishCues: [])
         #expect(schedule.duration == 0)

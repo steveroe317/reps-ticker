@@ -86,6 +86,45 @@ struct Schedule {
         return Self.step(in: body, at: bodySecond, cycle: 0)
     }
 
+    /// The rest of this schedule from a paused second, as a new schedule to run from its start.
+    ///
+    /// The segment containing `second` picks up as its `resume` says: in place, from its
+    /// start, or after a lead-in. The segments after it follow unchanged. The activity and the
+    /// stop and finish cues stay the same, so a resumed schedule can itself be paused and
+    /// resumed.
+    ///
+    /// - Parameter second: a second within this schedule, which must not repeat.
+    func resuming(at second: Int) -> Schedule {
+        precondition(!repeats, "Only schedules that play once can be resumed.")
+        let segments = leadIn + body
+        var start = 0
+        for (index, segment) in segments.enumerated() {
+            let end = start + segment.duration
+            if second < end {
+                let offset = second - start
+                let after = Array(segments[(index + 1)...])
+                let resumed: [Segment] = switch segment.resume {
+                case .inPlace:
+                    [segment.trimmed(from: offset, startCues: [])]
+                case .fromStart:
+                    [segment]
+                case .afterLeadIn(let lead, let continueCues):
+                    [lead, segment.trimmed(from: offset, startCues: continueCues)]
+                }
+                return Schedule(
+                    activity: activity,
+                    leadIn: [],
+                    body: resumed + after,
+                    repeats: false,
+                    stopCues: stopCues,
+                    finishCues: finishCues
+                )
+            }
+            start = end
+        }
+        preconditionFailure("The second must fall within the schedule.")
+    }
+
     private var leadInDuration: Int {
         leadIn.reduce(0) { $0 + $1.duration }
     }

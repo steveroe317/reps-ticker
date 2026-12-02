@@ -32,12 +32,14 @@ struct CoreContentView: View {
                     .padding()
                 Text("Last Reps: \(session.lastReps)")
                     .padding(.bottom)
-                HStack {
-                    Button("Start") {
-                        session.startReps()
+                // In a row where it fits (iPhone, iPad); stacked where it doesn't (watch, large
+                // Dynamic Type sizes).
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        IdleActions()
                     }
-                    Button("Rest") {
-                        session.startRest()
+                    VStack {
+                        IdleActions()
                     }
                 }
                 // Bordered, so side-by-side buttons don't read as one label on iOS.

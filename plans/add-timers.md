@@ -1,7 +1,8 @@
 # Plan: Rest and Stretch Timers
 
-Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** (`fa19d75`). **Phase 2 done**
-(branch `phase-2-rest`; device checks passed). Last updated 2026-12-01.
+Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** (`fa19d75`). **Phase 2 done** (`2c26223`).
+**Phase 3 done**, with pause/resume (branch `phase-3-stretch`; device checks passed). Last
+updated 2026-12-01.
 
 ## Goal
 
@@ -77,8 +78,9 @@ Cues within a round, taking N=60:
 - The stretch's internal 30 s rests get a `"rest"` start cue and no mid-announcements — one
   at 0:30 would land on the segment boundary anyway.
 - One hold length per routine; it applies to all three rounds.
-- `N` is remembered (`@AppStorage`, per device) and used when Stretch is started without an
-  explicit hold, including by Siri.
+- ~~`N` is remembered (`@AppStorage`, per device)~~ *Changed in Phase 3:* the idle screen's
+  **Hold** button asks for 15, 30, or 60 s each time and starts the routine; nothing is
+  remembered.
 
 ### Watch haptics
 
@@ -168,7 +170,7 @@ struct TickerShortcuts: AppShortcutsProvider {
 - **Hold must be an `AppEnum`**, not `Int`: App Shortcut phrases can only interpolate
   `AppEnum` / `AppEntity` parameters. `StretchHold: Int, AppEnum { fifteen = 15, thirty = 30,
   sixty = 60 }` with display representations "15 seconds" etc. `StartStretch.hold` is
-  optional; `nil` uses the remembered N.
+  required, since no N is remembered; Siri asks for it when a phrase leaves it out.
 - **Keep the type names `StartCounting` and `StopCounting`** so users' existing Shortcuts keep
   working. Retitle them ("Start Reps", "Stop Ticker") but do not rename the structs.
   `StopCounting` stops **any** activity.
@@ -346,13 +348,13 @@ Core/
   ActivitySession.swift  NEW     sequencer + clock + hand-off + lifecycle (was CounterSessionBase)
   RuntimeHost.swift      NEW     protocol leadIn / acquire(onReady:onLost:) / relinquish()
   ActivityView.swift     RENAME  was RepCounterView — generic label / detail / Stop (+ Rest for reps)
-  CoreContentView.swift  CHANGE  idle: Start / Rest / Stretch + remembered N selector
+  CoreContentView.swift  CHANGE  idle: Start / Rest / Hold (IdleActions, HoldButton)
   SoundEffects.swift     KEEP
   Audio.swift            CHANGE  fix the force-unwrap at Audio.swift:16 while nearby
   StartCounting.swift    CHANGE  keep type name; retitle; call the session via @Dependency
   StopCounting.swift     CHANGE  keep type name; retitle; stops any activity
   StartRest.swift        NEW     AppIntent
-  StartStretch.swift     NEW     AppIntent, optional hold: StretchHold
+  StartStretch.swift     NEW     AppIntent, hold: StretchHold
   TickerShortcuts.swift  NEW     AppShortcutsProvider (both targets)
   Phase.swift            DELETE  -> Segment + Schedule
   TimerSingleton.swift   DELETE  -> one session makes it structurally unnecessary
@@ -374,11 +376,11 @@ Ticker Watch App/
 |----------|-----------------------------------------|-----------------------|--------------|
 | reps     | "Ready 3" / "Engage" / "Pause" / "Back" | "Reps: 7"             | Stop · Rest  |
 | rest     | "Rest"                                  | "1:30" (elapsed)      | Stop         |
-| stretch  | "Ready 3" / "Left" / "Right" / "Rest"   | "Round 2 of 3"        | Stop         |
+| stretch  | "Ready 3" / "Left 42" / "Right 42" / "Rest 30" (counting down) | "Round 2 of 3" | Stop |
 
-Elapsed time is formatted with `Duration.formatted(.time(pattern: .minuteSecond))`. On the
-watch the idle screen's three buttons plus the 15·30·60 selector must fit at the default
-font size — prefer a compact picker (or a menu on the Stretch button) over a fourth row.
+Elapsed time is formatted with `Duration.formatted(.time(pattern: .minuteSecond))`. The idle
+screen's three buttons sit in a row where they fit and stack where they don't; the watch
+screen scrolls.
 
 ## Refactorings
 
@@ -397,7 +399,7 @@ R-numbers are referenced by the phase list below.
 | R8  | *(dissolved)* | Configurable lead-in became a `Ready` segment. |
 | R9  | Generalize the activity view: rename to `ActivityView`, replace `Text("Reps: \(model.count)")` with `session.detail`, drop the `counting`/`repCount` bindings in favour of reading the session. | "Reps: N" is meaningless for a stretch. |
 | R10 | Collapse `IntentMessages`; intents call the session via `@Dependency`; add parameterized intents. | The counter-bump + `.onChange` dance exists *only* because the session lives inside the view. An `Int` bump also cannot carry `StartStretch(hold:)`'s payload. |
-| R11 | Idle-screen activity chooser: Start / Rest / Stretch with a remembered N and a 15·30·60 selector. | One tap in the common case where the same N is always used. |
+| R11 | Idle-screen activity chooser: Start / Rest / Hold, where Hold asks for 15, 30, or 60 s (changed in Phase 3 from a Stretch button with a remembered N). | The user picks the hold each time. `Menu` is unavailable on watchOS, so a confirmation dialog. |
 | R12 | Hand-off in `ActivitySession.start(_:)` per the table; Rest button on the reps screen. | The core hands-free flow; also makes problem 4's scenario well-defined. |
 | R13 | App Shortcuts provider with Siri phrases; `StretchHold` `AppEnum`. | Siri with no user setup. |
 
@@ -510,6 +512,27 @@ side by side read as one label on iOS. 36 unit tests pass.
 **Phase 3 — stretch.** `stretchSchedule(hold:)` + round display + the Stretch button with a
 remembered N (R11) + watch haptics.
 
+*As built:* the user asked for a **Hold** button that offers 15, 30, or 60 s instead of a
+Stretch button with a remembered N, so there is no `@AppStorage`. Hold opens a confirmation
+dialog (`Menu` is unavailable on watchOS); choosing a length starts the full three-round
+routine. Hold, rest, and Ready labels count down ("Left 42", "Rest 30"). `StretchHold` is a
+plain enum for now; it becomes an `AppEnum` in Phase 4. `Cue.haptic` plays through
+`WKInterfaceDevice` on the watch and is ignored on iOS; "rest finished" gains `.success`.
+The idle buttons use `ViewThatFits` (row or stack), and the watch's root view scrolls.
+Device check: each hold length on iPhone and watch (cues, 3-2-1, labels, rounds, total
+length), the watch haptics wrist-down, Hold during reps and rest, Rest and Start during a
+stretch, and the watch idle screen's scrolling and dialog.
+
+*Added in Phase 3:* **Pause / Resume** on the stretch screen. Pause shows "Paused" with the
+place ("Left 7 · Round 2 of 3"), says "paused" with a tap, and keeps the runtime; a pause over
+5 minutes stops the stretch. Resume says "resuming" with a tap, then a paused hold gets a
+Ready 3 with its side spoken and continues at the paused second with the hold tone; a paused
+Ready restarts; a paused rest continues in place. Built as `Schedule.resuming(at:)` from each
+segment's `SegmentResume`, so the clock and cue machinery is unchanged. Device check: pause and
+resume in a hold, a Ready, and a between-round rest, on iPhone and watch wrist-down; pause
+twice in one hold; a pause left over 5 minutes returns to idle; Stop and Rest while paused;
+the Resume/Stop layout on a 40 mm watch.
+
 **Phase 4 — Siri, intents, and audio.** `StartRest`, `StartStretch(hold:)`, `StretchHold`,
 `TickerShortcuts` (R13), `@Dependency` wiring and delete `IntentMessages` (R10), retitle and
 generalize `StopCounting`, `.playback` + `.duckOthers` with the ducking window, move audio
@@ -553,5 +576,6 @@ Use Swift Testing (`import Testing`); replace the empty XCTest stubs.
   this leg for now.
 - `AudioPlaybackIntent` could let iPhone intents start without foregrounding the app. Not
   pursued, since keep-awake assumes the app is on screen and the watch must be foregrounded.
+- Siri pause / resume intents for the stretch.
 - Chaining (set -> rest -> set as one hands-free circuit) was explicitly **rejected**: rest is
   manual-only. The `Schedule` model would support it later without rework.

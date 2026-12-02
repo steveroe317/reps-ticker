@@ -11,7 +11,10 @@ struct ContentView: View {
     let imageFontSize: CGFloat = 36
 
     var body: some View {
-        CoreContentView(imageFontSize: imageFontSize)
+        // Scrolls, because the idle screen's stacked buttons are taller than the watch screen.
+        ScrollView {
+            CoreContentView(imageFontSize: imageFontSize)
+        }
     }
 }
 

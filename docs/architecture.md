@@ -7,7 +7,7 @@ Ticker is a focused exercise timer built for Hybrid Calisthenics-style 6-second 
 look at the screen. It has an iOS/iPadOS app and a watchOS app that share nearly all their code
 through `Core/`.
 
-A rest timer runs alongside reps; a stretch timer is still to come. See `plans/add-timers.md`.
+Rest and stretch timers run alongside reps. See `plans/add-timers.md`.
 
 Toolchain: Swift 6 language mode, iOS 26 and watchOS 26, with MainActor default actor
 isolation on both app targets.
@@ -19,21 +19,28 @@ isolation on both app targets.
 ```
 Core/                        Shared by both app targets
   ActivitySession.swift      The one running activity: clock, schedule, cues, hand-off, lifecycle
-  Activity.swift             The kinds of activity: reps, rest
+  Activity.swift             The kinds of activity: reps, rest, stretch
   Schedule.swift             An activity's timeline (lead-in + repeating or one-shot body)
-  Schedules.swift            Schedule.reps(leadIn:), Schedule.rest()
+  Schedules.swift            Schedule.reps(leadIn:), .rest(), .stretch(hold:leadIn:)
+  StretchHold.swift          Stretch hold lengths: 15, 30, 60 s
   Segment.swift              A span of seconds with a label, detail, and cues
+  SegmentResume.swift        How a segment picks up after a pause
   SegmentPosition.swift      Offset / remaining / cycle within a segment
   ScheduleStep.swift         Label, detail, and cues for one second
-  Cue.swift, Tone.swift      What should be heard
+  Cue.swift, Tone.swift,     What should be heard or felt
+    Haptic.swift
   CuePlaying.swift           Protocol for producing cues
-  CuePlayer.swift            Produces cues: tones via SoundEffects, speech via AVSpeechSynthesizer
+  CuePlayer.swift            Produces cues: tones via SoundEffects, speech via AVSpeechSynthesizer,
+                             haptics via WKInterfaceDevice on the watch (ignored on iOS)
   SoundEffects.swift         Preloaded AVAudioPlayers, keyed by Tone
   Audio.swift                AVAudioPlayer.bundledWAV(named:)
   RuntimeHost.swift          Protocol: keep the app running for an activity
   PreviewRuntimeHost.swift   RuntimeHost for SwiftUI previews
-  CoreContentView.swift      Idle screen (Start, Rest), the switch to ActivityView, intent forwarding
-  ActivityView.swift         Active screen: label, detail, Stop, and Rest during reps
+  CoreContentView.swift      Idle screen, the switch to ActivityView, intent forwarding
+  IdleActions.swift          Idle screen's Start, Rest, and Hold buttons
+  HoldButton.swift           Hold: asks for 15, 30, or 60 s, then starts a stretch
+  ActivityView.swift         Active screen: label, detail, and ActivityActions
+  ActivityActions.swift      Pause/Resume during a stretch, Stop, and Rest during reps
   StartCounting.swift        App Intent: start reps
   StopCounting.swift         App Intent: stop
   IntentMessages.swift       Counters the intents bump for the views to observe
@@ -44,7 +51,7 @@ Ticker/                      iOS target
 Ticker Watch App/            watchOS target
   TickerApp.swift            TickerWatchApp: audio session setup; owns the ActivitySession
   WatchRuntimeHost.swift     Holds a WKExtendedRuntimeSession; 5 s lead-in
-  ContentView.swift          The watch's root view
+  ContentView.swift          The watch's root view; scrolls
 TickerTests/                 Swift Testing unit tests for schedules and the session
 ```
 
@@ -60,8 +67,8 @@ Views ──read @Environment(ActivitySession.self)──> activity, label, deta
 ```
 
 - **One session per app.** Each `TickerApp` creates a single `ActivitySession` in `@State` and
-  injects it with `.environment`. Views read it and call `startReps()`, `startRest()`, and
-  `stop()`; they never
+  injects it with `.environment`. Views read it and call `startReps()`, `startRest()`,
+  `startStretch(hold:)`, `pause()`, `resume()`, and `stop()`; they never
   own or create it, so re-rendering a view can never start or stop an activity.
 - **Schedules are data.** A `Schedule` is a lead-in plus a body of `Segment`s. The body either
   repeats until stopped (`.cycle`, used for reps) or plays once and finishes (`.sequence`). The
@@ -71,13 +78,13 @@ Views ──read @Environment(ActivitySession.self)──> activity, label, deta
   each next whole second on `ContinuousClock` and derives the current second from elapsed
   time, so a late wake-up never makes the activity lag. Each second's cues play once at most;
   a late tick skips missed cues rather than playing them late.
-- **The model decides when it ends.** `stop()`, a non-repeating schedule reaching its end, or
-  the platform ending the runtime (`onLost`) all go through one teardown that cancels the
+- **The model decides when it ends.** `stop()`, a non-repeating schedule reaching its end, a
+  pause outlasting its 5-minute limit, or the platform ending the runtime (`onLost`) all go through one teardown that cancels the
   ticker, relinquishes the host, and clears `activity`, which returns the UI to idle. Callbacks
   and ticks from an earlier run are ignored.
 - **Starting hands off.** Starting reps while reps run does nothing. Any other start ends the
-  running activity as if stopped (reps record Last Reps and say "N completed"; rest is
-  silent) and starts the new one from its beginning, with its first cue queued behind. The
+  running activity as if stopped (reps record Last Reps and say "N completed"; rest and
+  stretch are silent) and starts the new one from its beginning, with its first cue queued behind. The
   runtime host is held across a hand-off, not relinquished and acquired again; a hand-off
   before the host is ready just waits for it.
 - **Intents** (`StartCounting`, `StopCounting`) bump counters in `IntentMessages`, which
@@ -105,7 +112,35 @@ Stopping speaks "N completed" when N > 0 and records N as Last Reps.
 elapsed time ("1:30"). It speaks "rest" at 0:00 and the elapsed time every 30 s ("thirty
 seconds", "one minute", "one minute thirty", … "four minutes thirty"), then "rest finished"
 at 5:00 and returns to idle by itself. Stopping it is silent. The idle screen and the reps
-screen both have a Rest button.
+screen both have a Rest button. It ends with a success haptic on the watch.
+
+### Stretch schedule
+
+`Schedule.stretch(hold:leadIn:)` is three rounds of Ready · Left N · Ready · Right N, with a
+30 s rest between rounds and none after the third. N is 15, 30, or 60 s, chosen from the
+dialog the idle screen's Hold button opens; nothing is remembered. The first Ready lasts the
+platform lead-in, the others 3 s. Labels count down ("Ready 3", "Left 42", "Rest 30"); the
+detail is "Round 2 of 3".
+
+| Moment | Cue |
+|---|---|
+| Ready starts | "left" / "right", `.directionUp` haptic |
+| Hold starts | high tone, `.start` haptic |
+| Halfway through a 60 s hold | "thirty seconds" |
+| Last 3 s of a hold | "three", "two", "one" |
+| Rest starts | "rest" |
+| End | "stretch finished", `.success` haptic |
+
+Totals: 2:48, 4:18, 7:18 (2 s longer on the watch). Stopping is silent. Reps have no haptics.
+
+**Pause and resume** (stretch only). Pause cancels the clock, shows "Paused" with the place on
+the second line ("Left 7 · Round 2 of 3"), and plays "paused" with a `.stop` tap. The runtime
+stays held, so the watch stays live wrist-down and the iPhone stays awake; a pause longer than
+5 minutes stops the stretch silently. Resume plays "resuming" with a `.start` tap and runs
+`schedule.resuming(at:)`, a new one-shot schedule built from each segment's `SegmentResume`:
+a hold gets a fresh Ready 3 (side spoken again) and then continues at the paused second with
+the hold-start tone; a Ready countdown restarts; a rest continues in place. A resumed schedule
+can be paused again the same way.
 
 ---
 
@@ -129,7 +164,9 @@ many seconds late and some labels are skipped while the speech frameworks load.
 The watch Info.plist also lists `workout-processing` and the target carries a HealthKit
 entitlement, though no HealthKit API is used; whether either is still needed is unresolved.
 
-Both platforms use text styles, so the UI follows Dynamic Type.
+Both platforms use text styles, so the UI follows Dynamic Type. The idle screen's buttons sit
+in a row where they fit and stack where they don't (the watch, large text sizes); `Menu` is
+unavailable on watchOS, so Hold uses a confirmation dialog on both.
 
 ---
 
@@ -142,8 +179,8 @@ None. Last Reps lives in the session for the life of the process.
 ## Tests
 
 `TickerTests` (Swift Testing) covers the rep schedule second by second against the original
-cadence, the rest schedule's cues and elapsed-time detail, `Schedule` sequencing and
+cadence, the rest and stretch schedules' lengths, labels, details, and cues, resuming after a pause, `Schedule` sequencing and
 positions, and `ActivitySession`'s start, stop, skip, hand-off, finish, lost-runtime, and
-stale-callback behavior using a fake host and a recording cue player. One
+stale-callback, and pause/resume behavior using a fake host and a recording cue player. One
 test runs the real clock for 3.5 s. The UI test targets and the watch test target are still
 Xcode templates.

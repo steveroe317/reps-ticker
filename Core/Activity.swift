@@ -9,4 +9,6 @@ enum Activity: Equatable {
     case reps
     /// A rest between sets, up to 5 minutes.
     case rest
+    /// A two-sided stretch routine: three rounds of left and right holds.
+    case stretch
 }
