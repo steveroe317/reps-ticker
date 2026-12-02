@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct ContentView: View {
-    let fontSize: CGFloat = 36
     let imageFontSize: CGFloat = 90
 
     var body: some View {
         ZStack {
             Color.brown.opacity(0.5).ignoresSafeArea()
+            // Large, to be readable from the floor; still follows Dynamic Type.
             CoreContentView(imageFontSize: imageFontSize)
-                .environment(\.font, Font.custom("SF Pro", size: fontSize))
+                .font(.largeTitle)
         }
     }
 }

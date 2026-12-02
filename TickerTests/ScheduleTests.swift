@@ -19,16 +19,18 @@ struct ScheduleTests {
 
     @Test func sequencePlaysOnceThenEnds() {
         let schedule = Schedule.sequence(
-            [
-                Segment(duration: 2, label: "A", startCues: [.speak("a")]),
+            .rest,
+            segments: [
+                Segment(duration: 2, label: "A", detail: { "\($0.offset)" }, startCues: [.speak("a")]),
                 Segment(duration: 1, label: "B", startCues: [.tone(.high)]),
             ],
             finishCues: [.speak("done")]
         )
         #expect(schedule.duration == 3)
-        #expect(schedule.step(at: 0) == ScheduleStep(label: "A", cues: [.speak("a")]))
-        #expect(schedule.step(at: 1) == ScheduleStep(label: "A", cues: []))
-        #expect(schedule.step(at: 2) == ScheduleStep(label: "B", cues: [.tone(.high)]))
+        #expect(schedule.activity == .rest)
+        #expect(schedule.step(at: 0) == ScheduleStep(label: "A", detail: "0", cues: [.speak("a")]))
+        #expect(schedule.step(at: 1) == ScheduleStep(label: "A", detail: "1", cues: []))
+        #expect(schedule.step(at: 2) == ScheduleStep(label: "B", detail: "", cues: [.tone(.high)]))
         #expect(schedule.step(at: 3) == nil)
         #expect(schedule.completedCycles(at: 2) == 0)
         #expect(schedule.finishCues == [.speak("done")])
@@ -37,7 +39,8 @@ struct ScheduleTests {
 
     @Test func positionsCountWithinEachSegment() {
         let schedule = Schedule.sequence(
-            [positionSegment("A", duration: 2), positionSegment("B", duration: 3)],
+            .rest,
+            segments: [positionSegment("A", duration: 2), positionSegment("B", duration: 3)],
             finishCues: []
         )
         let labels = (0..<5).map { schedule.step(at: $0)?.label }
@@ -46,6 +49,7 @@ struct ScheduleTests {
 
     @Test func cycleIndexCountsPassesThroughTheBody() {
         let schedule = Schedule.cycle(
+            .reps,
             leadIn: [positionSegment("L", duration: 2)],
             body: [
                 Segment(duration: 2, label: { "C\($0.cycle)" }, cues: { _ in [] }),
@@ -57,7 +61,7 @@ struct ScheduleTests {
     }
 
     @Test func emptySequenceEndsImmediately() {
-        let schedule = Schedule.sequence([], finishCues: [])
+        let schedule = Schedule.sequence(.rest, segments: [], finishCues: [])
         #expect(schedule.duration == 0)
         #expect(schedule.step(at: 0) == nil)
     }

@@ -51,6 +51,12 @@ struct RepScheduleTests {
         #expect(watch.completedCycles(at: 11) == 1)
     }
 
+    @Test func detailShowsCompletedReps() {
+        let details = [0, 2, 3, 8, 9, 14, 15].map { schedule.step(at: $0)?.detail }
+        #expect(details == ["Reps: 0", "Reps: 0", "Reps: 0", "Reps: 0", "Reps: 1", "Reps: 1", "Reps: 2"])
+        #expect(schedule.activity == .reps)
+    }
+
     @Test func runsUntilStopped() {
         #expect(schedule.duration == nil)
         #expect(schedule.step(at: 100_000) != nil)

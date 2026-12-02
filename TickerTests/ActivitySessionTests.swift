@@ -96,6 +96,93 @@ struct ActivitySessionTests {
         #expect(session.isActive)
     }
 
+    // MARK: Hand-off
+
+    @Test func restDuringRepsFinishesTheSetFirst() {
+        session.startReps()
+        session.advance(to: 15)
+        cues.reset()
+        session.startRest()
+        #expect(session.activity == .rest)
+        #expect(session.label == "Rest")
+        #expect(session.detail == "0:00")
+        #expect(session.lastReps == 2)
+        #expect(cues.played == [.speak("2 completed"), .speak("rest")])
+    }
+
+    @Test func repsDuringRestStopsItSilently() {
+        session.startRest()
+        session.advance(to: 45)
+        cues.reset()
+        session.startReps()
+        #expect(session.activity == .reps)
+        #expect(session.label == "Ready 3")
+        #expect(cues.played == [.speak("ready")])
+    }
+
+    @Test func restDuringRestStartsOver() {
+        session.startRest()
+        session.advance(to: 45)
+        cues.reset()
+        session.startRest()
+        #expect(session.detail == "0:00")
+        #expect(cues.played == [.speak("rest")])
+        session.advance(to: 30)
+        #expect(cues.played.last == .speak("thirty seconds"))
+    }
+
+    @Test func aHandOffKeepsTheRuntime() {
+        session.startReps()
+        host.becomeReady()
+        session.advance(to: 9)
+        session.startRest()
+        #expect(host.acquireCount == 1)
+        #expect(host.relinquishCount == 0)
+        session.stop()
+        #expect(host.relinquishCount == 1)
+    }
+
+    @Test func aHandOffBeforeTheRuntimeIsReadyWaitsForIt() {
+        session.startReps()
+        session.startRest()
+        #expect(host.acquireCount == 1)
+        host.becomeReady()
+        #expect(session.activity == .rest)
+        session.stop()
+        #expect(host.relinquishCount == 1)
+    }
+
+    @Test func losingTheRuntimeAfterAHandOffStopsTheNewActivity() {
+        session.startReps()
+        session.advance(to: 9)
+        session.startRest()
+        host.loseRuntime()
+        #expect(!session.isActive)
+        #expect(session.lastReps == 1)
+    }
+
+    @Test func restFinishesByItselfAfterFiveMinutes() {
+        session.startRest()
+        session.advance(to: 299)
+        #expect(session.isActive)
+        #expect(session.detail == "4:59")
+        cues.reset()
+        session.advance(to: 300)
+        #expect(!session.isActive)
+        #expect(cues.played == [.speak("rest finished")])
+        #expect(host.relinquishCount == 1)
+    }
+
+    @Test func stoppingRestIsSilentAndKeepsLastReps() {
+        session.startReps()
+        session.advance(to: 9)
+        session.startRest()
+        cues.reset()
+        session.stop()
+        #expect(cues.played == [])
+        #expect(session.lastReps == 1)
+    }
+
     /// Uses the real clock: about 3.5 s, enough to reach the first rep.
     @Test func theClockAdvancesOncePerSecond() async throws {
         let session = ActivitySession(host: PreviewRuntimeHost(), cuePlayer: cues)
@@ -113,7 +200,8 @@ struct ActivitySessionTests {
         session.stop()
         cues.reset()
         session.start(.sequence(
-            [Segment(duration: 2, label: "Rest", startCues: [.speak("rest")])],
+            .rest,
+            segments: [Segment(duration: 2, label: "Rest", startCues: [.speak("rest")])],
             finishCues: [.speak("rest finished")]
         ))
         session.advance(to: 1)

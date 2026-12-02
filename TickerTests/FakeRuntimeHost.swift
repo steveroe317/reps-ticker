@@ -24,6 +24,12 @@ final class FakeRuntimeHost: RuntimeHost {
         relinquishCount += 1
     }
 
+    /// Fires `onReady` from the given `acquire` call, counting from 0; defaults to the latest.
+    /// This starts the session's real clock, so stop the activity before the test ends.
+    func becomeReady(fromAcquire index: Int? = nil) {
+        readyCallbacks[index ?? readyCallbacks.count - 1]()
+    }
+
     /// Fires `onLost` from the given `acquire` call, counting from 0; defaults to the latest.
     func loseRuntime(fromAcquire index: Int? = nil) {
         lostCallbacks[index ?? lostCallbacks.count - 1]()

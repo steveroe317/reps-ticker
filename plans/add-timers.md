@@ -1,7 +1,7 @@
 # Plan: Rest and Stretch Timers
 
-Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** on branch `phase-1-sequencer`,
-checked on iPhone and watch. Next: Phase 2. Last updated 2026-11-25.
+Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** (`fa19d75`). **Phase 2 done**
+(branch `phase-2-rest`; device checks passed). Last updated 2026-12-01.
 
 ## Goal
 
@@ -434,7 +434,7 @@ tree (`ContentModel`, before `CounterSessionBase` existed). Status of each revie
 
 | #   | Refactoring | Why |
 |-----|-------------|-----|
-| R14 | Replace `Font.custom("SF Pro", size:)` and the `imageFontSize` parameter with text styles (`.largeTitle`, `.title`, …) and `.imageScale` / `.font` on the symbol, so the UI follows Dynamic Type. Done with R9/R11, since those rewrite the same views. | Accessibility; AGENTS.md forbids forced font sizes. Also where the watch idle-screen fit gets checked. |
+| R14 | Replace `Font.custom("SF Pro", size:)` with text styles (`.largeTitle`, `.title`, …), so the text follows Dynamic Type. The symbol keeps a fixed `imageFontSize` (90 pt iOS, 36 pt watch), because it is a graphic, not text. Done with R9/R11, since those rewrite the same views. | Accessibility; AGENTS.md forbids forced font sizes. Also where the watch idle-screen fit gets checked. |
 
 `docs/architecture.md` is stale in several places: wrong type names and file list; it calls
 `Phase` a value type (it is a class); the tone timing is wrong (speech at engage, A3 at both
@@ -497,6 +497,15 @@ Reps), Stop by button and by Shortcut, and starting again after a Stop.
 **Phase 2 — rest.** `restSchedule` + the Rest button on idle and reps screens + hand-off (R12)
 + generic `ActivityView` (R9) + Dynamic Type (R14) + iPhone keep-awake. Device check: a full 5:00 rest with the
 iPhone left on screen and with the watch wrist-down.
+
+*As built:* `Activity` (`.reps`, `.rest`) on each `Schedule` decides hand-offs — simpler than
+the table's full grid until stretch arrives: reps during reps is a no-op, anything else stops
+the running activity and starts the new one. `Segment` gained a `detail` closure, which
+`ActivitySession.detail` exposes ("Reps: N", "1:30"); `count` stays for Last Reps.
+`CoreContentView` now observes the Start and Stop intents in every state, so "start" during a
+rest hands off to reps — a step toward R10. Text uses `.largeTitle` (iOS) / `.body` (watch); the
+symbol keeps its fixed 90 / 36 pt `imageFontSize`. Buttons are `.bordered`, because two plain-text buttons
+side by side read as one label on iOS. 36 unit tests pass.
 
 **Phase 3 — stretch.** `stretchSchedule(hold:)` + round display + the Stretch button with a
 remembered N (R11) + watch haptics.

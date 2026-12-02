@@ -8,6 +8,8 @@
 /// A schedule is pure data. `ActivitySession` asks it what happens at each whole second since
 /// the activity started.
 struct Schedule {
+    /// What kind of activity this is; decides what happens when another is started.
+    let activity: Activity
     /// Segments played once at the start.
     let leadIn: [Segment]
     /// Segments after the lead-in. Repeated until stopped when `repeats` is true; otherwise
@@ -22,12 +24,14 @@ struct Schedule {
 
     /// A schedule whose body repeats until the user stops it, such as reps.
     static func cycle(
+        _ activity: Activity,
         leadIn: [Segment],
         body: [Segment],
         stopCues: @escaping (_ completedCycles: Int) -> [Cue]
     ) -> Schedule {
         precondition(!body.isEmpty, "A repeating schedule needs at least one segment.")
         return Schedule(
+            activity: activity,
             leadIn: leadIn,
             body: body,
             repeats: true,
@@ -37,8 +41,13 @@ struct Schedule {
     }
 
     /// A schedule that plays its segments once and then finishes on its own.
-    static func sequence(_ segments: [Segment], finishCues: [Cue]) -> Schedule {
+    static func sequence(
+        _ activity: Activity,
+        segments: [Segment],
+        finishCues: [Cue]
+    ) -> Schedule {
         Schedule(
+            activity: activity,
             leadIn: [],
             body: segments,
             repeats: false,
@@ -59,7 +68,7 @@ struct Schedule {
         return (second - leadInDuration) / bodyDuration
     }
 
-    /// The label and cues at a whole second since the start, or `nil` once a non-repeating
+    /// The label, detail, and cues at a whole second since the start, or `nil` once a non-repeating
     /// schedule has ended.
     func step(at second: Int) -> ScheduleStep? {
         precondition(second >= 0, "Seconds are counted from the start of the activity.")
@@ -97,7 +106,11 @@ struct Schedule {
                     remaining: end - second,
                     cycle: cycle
                 )
-                return ScheduleStep(label: segment.label(position), cues: segment.cues(position))
+                return ScheduleStep(
+                    label: segment.label(position),
+                    detail: segment.detail(position),
+                    cues: segment.cues(position)
+                )
             }
             start = end
         }
