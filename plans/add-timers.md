@@ -1,8 +1,9 @@
 # Plan: Rest and Stretch Timers
 
 Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** (`fa19d75`). **Phase 2 done** (`2c26223`).
-**Phase 3 done**, with pause/resume (branch `phase-3-stretch`; device checks passed). Last
-updated 2026-12-01.
+**Phase 3 done** (`d3b9407`), with pause/resume. Async audio activation done (`3941c70`).
+**Phase 4, Siri half, done on branch `phase-4-siri-audio`** (device checks passed); the
+audio half follows. Last updated 2026-12-01.
 
 ## Goal
 
@@ -546,6 +547,16 @@ generalize `StopCounting`, `.playback` + `.duckOthers` with the ducking window, 
 configuration into `ActivitySession.start()` and surface a failure there (the activity
 screen shows that audio is unavailable instead of running silently).
 
+*As built (Siri half):* the user chose Siri first, then audio, as separate steps on the same
+branch. The stretch intent is `StartHold` (titled "Start Hold", short title "Hold", matching the
+button), with both "Hold …" and "Stretch …" phrases. Pause and resume intents were added
+(`PauseActivity`, `ResumeActivity`; no app launch). `IntentMessages` is gone: intents read the
+session with `@Dependency`, registered in each `TickerApp.init`. `StretchHold` is an `AppEnum`
+("15 seconds", "30 seconds", "60 seconds"). Device check: every phrase on iPhone and watch,
+cold (app not running) and warm; "Hold with Ticker" asks for the length; pause, resume, and
+stop with the app in the background or the wrist down; "Start Ticker" during a rest hands off
+to reps.
+
 Watch out in Phase 4: with a shared session, an intent's `perform()` can run **before any
 view exists** when `openAppWhenRun` launches the app — another reason audio configuration
 must live in `start()`. Test each phrase cold (app not running) and warm, on both devices.
@@ -583,6 +594,5 @@ Use Swift Testing (`import Testing`); replace the empty XCTest stubs.
   this leg for now.
 - `AudioPlaybackIntent` could let iPhone intents start without foregrounding the app. Not
   pursued, since keep-awake assumes the app is on screen and the watch must be foregrounded.
-- Siri pause / resume intents for the stretch.
 - Chaining (set -> rest -> set as one hands-free circuit) was explicitly **rejected**: rest is
   manual-only. The `Schedule` model would support it later without rework.

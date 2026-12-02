@@ -37,14 +37,18 @@ Core/                        Shared by both app targets
   Audio.swift                AVAudioPlayer.bundledWAV(named:)
   RuntimeHost.swift          Protocol: keep the app running for an activity
   PreviewRuntimeHost.swift   RuntimeHost for SwiftUI previews
-  CoreContentView.swift      Idle screen, the switch to ActivityView, intent forwarding
+  CoreContentView.swift      Idle screen and the switch to ActivityView
   IdleActions.swift          Idle screen's Start, Rest, and Hold buttons
   HoldButton.swift           Hold: asks for 15, 30, or 60 s, then starts a stretch
   ActivityView.swift         Active screen: label, detail, and ActivityActions
   ActivityActions.swift      Pause/Resume during a stretch, Stop, and Rest during reps
-  StartCounting.swift        App Intent: start reps
-  StopCounting.swift         App Intent: stop
-  IntentMessages.swift       Counters the intents bump for the views to observe
+  StartCounting.swift        App Intent "Start Reps" (type name kept for existing Shortcuts)
+  StartRest.swift            App Intent "Start Rest"
+  StartHold.swift            App Intent "Start Hold", with a StretchHold parameter
+  PauseActivity.swift        App Intent "Pause Ticker"
+  ResumeActivity.swift       App Intent "Resume Ticker"
+  StopCounting.swift         App Intent "Stop Ticker": stops any activity (type name kept)
+  TickerShortcuts.swift      AppShortcutsProvider: built-in Siri phrases for every intent
 Ticker/                      iOS target
   TickerApp.swift            Audio category; starts audio activation; owns the ActivitySession
   IOSRuntimeHost.swift       Keeps the screen from auto-locking; 3 s lead-in
@@ -88,9 +92,21 @@ Views ──read @Environment(ActivitySession.self)──> activity, label, deta
   stretch are silent) and starts the new one from its beginning, with its first cue queued behind. The
   runtime host is held across a hand-off, not relinquished and acquired again; a hand-off
   before the host is ready just waits for it.
-- **Intents** (`StartCounting`, `StopCounting`) bump counters in `IntentMessages`, which
-  `CoreContentView` observes with `.onChange` in every state and forwards to the session, so
-  "start" during a rest hands off to reps.
+- **Intents call the session directly.** Each `TickerApp` registers its session with
+  `AppDependencyManager`, and every intent reads it with `@Dependency`, so an intent works
+  even when it launches the app before any view exists. Starting reps, a rest, or a hold opens
+  the app (`openAppWhenRun`), because the watch can only start its extended runtime session
+  while the app is active; pause, resume, and stop run in the background. Intents return no
+  dialog: the app's own cues are the feedback, and hand-offs follow the same rules as the
+  buttons. `TickerShortcuts` gives Siri built-in phrases:
+
+  | Intent | Phrases |
+  |---|---|
+  | Start Reps | "Start Ticker", "Count reps with Ticker" |
+  | Start Rest | "Rest with Ticker", "Start Ticker rest" |
+  | Start Hold | "Hold with Ticker", "Hold 30 seconds with Ticker", "Stretch with Ticker", "Stretch 30 seconds with Ticker" (Siri asks for the length if it's left out) |
+  | Pause / Resume | "Pause Ticker", "Resume Ticker" |
+  | Stop | "Stop Ticker" |
 
 ### Rep schedule
 

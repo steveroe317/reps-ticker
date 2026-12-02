@@ -5,6 +5,7 @@
 //  Created by Steve Roe on 6/30/24.
 //
 
+import AppIntents
 import AVFoundation
 import os
 import SwiftUI
@@ -23,7 +24,10 @@ struct TickerApp: App {
         // Activates asynchronously: activating synchronously here would block launch.
         let cuePlayer = CuePlayer()
         cuePlayer.activateAudio()
-        _session = State(initialValue: ActivitySession(host: IOSRuntimeHost(), cuePlayer: cuePlayer))
+        let session = ActivitySession(host: IOSRuntimeHost(), cuePlayer: cuePlayer)
+        // Intents reach the session through @Dependency, even when they launch the app.
+        AppDependencyManager.shared.add(dependency: session)
+        _session = State(initialValue: session)
     }
     
     var body: some Scene {

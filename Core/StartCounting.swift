@@ -6,20 +6,21 @@
 //
 
 import AppIntents
-import Foundation
 
+/// Starts counting reps. Does nothing if reps are already running.
+///
+/// The type name predates the title and is kept so existing Shortcuts keep working. Opens the
+/// app, because the watch can only start its extended runtime session while the app is active.
 struct StartCounting: AppIntent {
+    static let title: LocalizedStringResource = "Start Reps"
+    static let description = IntentDescription("Opens Ticker and starts counting reps.")
+    static let openAppWhenRun = true
 
-    static let title: LocalizedStringResource = "Start Ticker Counting"
-    static let description = IntentDescription("Opens RepTicker and starts counting reps, if not already counting")
-    static let openAppWhenRun: Bool = true
-    
+    @Dependency private var session: ActivitySession
+
     @MainActor
     func perform() async throws -> some IntentResult {
-        let intentMessages = IntentMessages.shared
-        
-        intentMessages.startCounting += 1
-        
+        session.startReps()
         return .result()
     }
 }

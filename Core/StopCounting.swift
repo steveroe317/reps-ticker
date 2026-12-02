@@ -6,20 +6,20 @@
 //
 
 import AppIntents
-import Foundation
 
+/// Stops whatever activity is running.
+///
+/// The type name predates the title and is kept so existing Shortcuts keep working.
 struct StopCounting: AppIntent {
+    static let title: LocalizedStringResource = "Stop Ticker"
+    static let description = IntentDescription("Stops the running reps, rest, or hold.")
+    static let openAppWhenRun = false
 
-    static let title: LocalizedStringResource = "Stop Ticker Counting"
-    static let description = IntentDescription("Stops RepTicker counting reps, if already counting")
-    static let openAppWhenRun: Bool = false
-    
+    @Dependency private var session: ActivitySession
+
     @MainActor
     func perform() async throws -> some IntentResult {
-        let intentMessages = IntentMessages.shared
-        
-        intentMessages.stopCounting += 1
-        
+        session.stop()
         return .result()
     }
 }
