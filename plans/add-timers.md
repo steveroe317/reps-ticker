@@ -2,8 +2,8 @@
 
 Status: **Phase 0 done** (`5c8f772`). **Phase 1 done** (`fa19d75`). **Phase 2 done** (`2c26223`).
 **Phase 3 done** (`d3b9407`), with pause/resume. Async audio activation done (`3941c70`).
-**Phase 4, Siri half, done on branch `phase-4-siri-audio`** (device checks passed); the
-audio half follows. Last updated 2026-12-01.
+**Phase 4 done on branch `phase-4-siri-audio`**: Siri half (`6d29d73`), then the audio half,
+checked on device. Last updated 2026-12-07.
 
 ## Goal
 
@@ -556,6 +556,33 @@ session with `@Dependency`, registered in each `TickerApp.init`. `StretchHold` i
 cold (app not running) and warm; "Hold with Ticker" asks for the length; pause, resume, and
 stop with the app in the background or the wrist down; "Start Ticker" during a rest hands off
 to reps.
+
+*As built (audio half):* both platforms use `.playback` with `.duckOthers`. The session is no
+longer activated at launch, since an active session lowers other audio even while idle.
+`ActivitySession` looks ahead with `Schedule.secondsUntilNextSound(after:within:)`: it releases
+audio when no tone or speech plays within 6 s and prepares it 2 s before the next, leaving it
+alone in between so 3–5 s Ready countdowns hold the duck. Pause, stop, and finish release;
+start and resume prepare. `CuePlayer.releaseAudio()` waits for speech and tones to finish, then
+`AudioSessionGate.deactivate()` deactivates with `.notifyOthersOnDeactivation`
+(`deactivate(options:)` on iOS / watchOS 27+, an off-main `setActive(false, …)` on 26).
+Not done, by judgment: audio configuration stays in `TickerApp.init`, because each app
+registers the session for intents right after configuring audio, so no intent can reach the
+session first; and an audio failure is still only logged, not shown on screen (category
+failures don't happen in practice, and an activation failure is retried on the next cue).
+Device check: with music playing, reps keep it lowered for the whole set and it comes back
+after "N completed"; a rest lets it up between announcements; a 15 s hold lets it up after the
+start tone and lowers it before "three"; pause lets it up; cues still sound on time on the
+watch wrist-down (no debugger) — reactivating in the background is the main risk there; and no
+"deactivation failed" in the console.
+
+*Speech recovery:* during reps on the watch, the AirPods dropped when the app went to the
+background; tones came back when they reconnected but speech did not. The likely cause, not
+reproduced, is an `AVSpeechSynthesizer` stuck on one utterance. `Speaker` now replaces the
+synthesizer when the session is lost, the output changes, or speech stalls; `AudioSessionMonitor`
+watches and logs the session, including system deactivations on 27; and `releaseAudio()` waits at
+most 10 s. The drop itself is not addressed: it may come from AirPods shared with the iPhone.
+Device check: disconnect and reconnect the AirPods during reps, and speech returns; "ready" is
+not repeated or cut when an activity starts with AirPods connected.
 
 Watch out in Phase 4: with a shared session, an intent's `perform()` can run **before any
 view exists** when `openAppWhenRun` launches the app — another reason audio configuration

@@ -48,6 +48,14 @@ final class ActivitySession {
     @ObservationIgnored private let pauseLimit: Duration
     @ObservationIgnored private var pauseLimitTask: Task<Void, Never>?
 
+    /// Other apps' audio is lowered at least this many seconds ahead of a tone or speech.
+    static let audioLeadTime = 2
+
+    /// Other apps' audio comes back up when no tone or speech plays within this many seconds.
+    /// Long enough that a Ready countdown keeps it lowered, so it only rises in a rest or
+    /// partway through a stretch hold.
+    static let audioQuietTime = 6
+
     /// Where the platform runtime stands. One hold spans a run of activities handed off from
     /// one to the next.
     private enum RuntimeState {
@@ -119,6 +127,7 @@ final class ActivitySession {
         detail = [label, detail].filter { !$0.isEmpty }.joined(separator: " · ")
         label = "Paused"
         cuePlayer.play([.speak("paused"), .haptic(.stop)])
+        cuePlayer.releaseAudio()
         let run = run
         let pauseLimit = pauseLimit
         pauseLimitTask = Task { [weak self] in
@@ -151,6 +160,7 @@ final class ActivitySession {
         isPaused = false
         lastSecond = -1
         count = 0
+        cuePlayer.prepareAudio()
         advance(to: 0)
         guard isActive else { return }  // An empty sequence finishes at once.
         switch runtime {
@@ -189,6 +199,22 @@ final class ActivitySession {
         label = step.label
         detail = step.detail
         cuePlayer.play(step.cues)
+        updateAudio(after: second, in: schedule)
+    }
+
+    /// Keeps other apps' audio lowered while cues come close together, and lets it back up
+    /// during a quiet stretch: released when no sound plays within `audioQuietTime` seconds,
+    /// and prepared again `audioLeadTime` seconds before the next one. In between, it stays
+    /// as it is.
+    private func updateAudio(after second: Int, in schedule: Schedule) {
+        let ahead = schedule.secondsUntilNextSound(after: second, within: Self.audioQuietTime)
+        if let ahead {
+            if ahead <= Self.audioLeadTime {
+                cuePlayer.prepareAudio()
+            }
+        } else {
+            cuePlayer.releaseAudio()
+        }
     }
 
     /// Records Last Reps for a repeating activity and plays its stop cues.
@@ -264,5 +290,6 @@ final class ActivitySession {
     private func end() {
         clearActivity()
         releaseRuntime()
+        cuePlayer.releaseAudio()
     }
 }

@@ -86,6 +86,23 @@ struct Schedule {
         return Self.step(in: body, at: bodySecond, cycle: 0)
     }
 
+    /// How many seconds after `second` the next tone or speech plays, or `nil` if none plays
+    /// within `limit` seconds. A non-repeating schedule's finish cues count as playing at its end.
+    ///
+    /// Lets `ActivitySession` hold other audio down ahead of a cue and let it back up during a
+    /// long quiet stretch.
+    func secondsUntilNextSound(after second: Int, within limit: Int) -> Int? {
+        for ahead in 1...limit {
+            guard let step = step(at: second + ahead) else {
+                return finishCues.contains(where: \.isSound) ? ahead : nil
+            }
+            if step.cues.contains(where: \.isSound) {
+                return ahead
+            }
+        }
+        return nil
+    }
+
     /// The rest of this schedule from a paused second, as a new schedule to run from its start.
     ///
     /// The segment containing `second` picks up as its `resume` says: in place, from its

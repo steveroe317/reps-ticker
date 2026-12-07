@@ -4,7 +4,9 @@
 //
 
 /// The tones used for activity cues.
-enum Tone: CaseIterable {
+///
+/// Nonisolated, since `SoundEffects` plays tones off the main actor.
+nonisolated enum Tone: CaseIterable {
     /// A3, 220 Hz.
     case low
     /// A4, 440 Hz.

@@ -14,3 +14,13 @@ enum Cue: Equatable {
     /// Taps the wrist on the watch; nothing on iOS.
     case haptic(Haptic)
 }
+
+extension Cue {
+    /// Whether the cue plays through the audio session: a tone or speech, not a haptic.
+    var isSound: Bool {
+        switch self {
+        case .tone, .speak: true
+        case .haptic: false
+        }
+    }
+}

@@ -6,8 +6,8 @@
 import Testing
 @testable import Ticker
 
-/// An activation the test completes. Outcomes given before an activation starts are kept
-/// for it, so tests don't race the gate's task.
+/// An activation or deactivation the test completes. Outcomes given before a call starts are
+/// kept for it, so tests don't race the gate's task.
 @MainActor
 private final class FakeActivator {
     struct Failure: Error {}
@@ -33,7 +33,7 @@ private final class FakeActivator {
         complete(.failure(Failure()))
     }
 
-    /// Waits until the gate has started `count` activations.
+    /// Waits until the gate has made `count` calls.
     func waitForCalls(_ count: Int) async {
         while calls < count {
             await Task.yield()
@@ -52,6 +52,7 @@ private final class FakeActivator {
 @MainActor
 struct AudioSessionGateTests {
     private let activator = FakeActivator()
+    private let deactivator = FakeActivator()
     private let gate: AudioSessionGate
     private var ran = Recorder()
 
@@ -67,7 +68,18 @@ struct AudioSessionGateTests {
 
     init() {
         let activator = activator
-        gate = AudioSessionGate(activate: { try await activator.activate() }, observesInterruptions: false)
+        let deactivator = deactivator
+        gate = AudioSessionGate(
+            activate: { try await activator.activate() },
+            deactivate: { try await deactivator.activate() }
+        )
+    }
+
+    /// Activates the gate and waits until it is active.
+    private func makeActive() async {
+        gate.activate()
+        activator.succeed()
+        await gate.activation?.value
     }
 
     @Test func workRunsAtOnceWhileActive() async {
@@ -135,5 +147,88 @@ struct AudioSessionGateTests {
         activator.succeed()
         await gate.activation?.value
         #expect(ran.items == ["a"])
+    }
+
+    // MARK: Deactivation
+
+    @Test func deactivatingMakesTheNextWorkReactivate() async {
+        await makeActive()
+        gate.deactivate()
+        #expect(gate.isBusy)
+        deactivator.succeed()
+        await gate.deactivation?.value
+        #expect(!gate.isBusy)
+        gate.perform(ran.work("a"))
+        #expect(ran.items == [])
+        activator.succeed()
+        await gate.activation?.value
+        #expect(ran.items == ["a"])
+        #expect(activator.calls == 2)
+        #expect(deactivator.calls == 1)
+    }
+
+    @Test func workDuringADeactivationRunsAfterReactivating() async {
+        await makeActive()
+        gate.deactivate()
+        gate.perform(ran.work("a"))
+        #expect(activator.calls == 1)  // Waits for the deactivation to finish first.
+        deactivator.succeed()
+        await gate.deactivation?.value
+        activator.succeed()
+        await gate.activation?.value
+        #expect(ran.items == ["a"])
+        #expect(activator.calls == 2)
+    }
+
+    @Test func activatingDuringADeactivationReactivatesAfterIt() async {
+        await makeActive()
+        gate.deactivate()
+        gate.activate()
+        deactivator.succeed()
+        await gate.deactivation?.value
+        await activator.waitForCalls(2)
+        activator.succeed()
+        await gate.activation?.value
+        gate.perform(ran.work("a"))
+        #expect(ran.items == ["a"])
+    }
+
+    @Test func deactivatingIsIgnoredUnlessActiveAndIdle() async {
+        gate.deactivate()  // Inactive.
+        gate.perform(ran.work("a"))
+        gate.deactivate()  // Activating, with work waiting.
+        activator.succeed()
+        await gate.activation?.value
+        #expect(ran.items == ["a"])
+        #expect(deactivator.calls == 0)
+    }
+
+    @Test func aFailedDeactivationLeavesTheSessionActive() async {
+        await makeActive()
+        gate.deactivate()
+        gate.perform(ran.work("a"))
+        deactivator.fail()
+        await gate.deactivation?.value
+        #expect(ran.items == ["a"])
+        gate.perform(ran.work("b"))
+        #expect(ran.items == ["a", "b"])
+        #expect(activator.calls == 1)
+    }
+
+    @Test func aDeactivationFromBeforeAnInterruptionIsIgnored() async {
+        await makeActive()
+        gate.deactivate()
+        let first = gate.deactivation
+        await deactivator.waitForCalls(1)
+        gate.interrupted()
+        gate.perform(ran.work("a"))
+        await activator.waitForCalls(2)
+        deactivator.succeed()  // Completes the stale deactivation.
+        await first?.value
+        activator.succeed()
+        await gate.activation?.value
+        #expect(ran.items == ["a"])
+        gate.perform(ran.work("b"))
+        #expect(ran.items == ["a", "b"])
     }
 }

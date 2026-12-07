@@ -144,4 +144,51 @@ struct ScheduleTests {
         #expect(schedule.duration == 0)
         #expect(schedule.step(at: 0) == nil)
     }
+
+    // MARK: Looking ahead for sound
+
+    @Test func looksAheadToTheNextToneOrSpeech() {
+        let schedule = Schedule.sequence(
+            .stretch,
+            segments: [
+                Segment(duration: 2, label: "A", startCues: [.speak("a")]),
+                Segment(duration: 2, label: "B", startCues: [.haptic(.start)]),
+                Segment(duration: 1, label: "C", startCues: [.tone(.high)]),
+            ],
+            finishCues: [.speak("done")]
+        )
+        #expect(schedule.secondsUntilNextSound(after: 0, within: 6) == 4)  // Skips the haptic.
+        #expect(schedule.secondsUntilNextSound(after: 0, within: 3) == nil)
+        #expect(schedule.secondsUntilNextSound(after: 3, within: 6) == 1)
+        #expect(schedule.secondsUntilNextSound(after: 4, within: 6) == 1)  // The finish cues.
+    }
+
+    @Test func silentFinishCuesDoNotCountAsSound() {
+        let schedule = Schedule.sequence(
+            .rest,
+            segments: [Segment(duration: 2, label: "A", startCues: [.speak("a")])],
+            finishCues: [.haptic(.success)]
+        )
+        #expect(schedule.secondsUntilNextSound(after: 0, within: 6) == nil)
+    }
+
+    @Test func repsAndReadyCountdownsStayWithinTheQuietTime() {
+        let quiet = ActivitySession.audioQuietTime
+        for leadIn in [3, 5] {
+            let reps = Schedule.reps(leadIn: leadIn)
+            for second in 0..<(leadIn + 12) {
+                #expect(reps.secondsUntilNextSound(after: second, within: quiet) != nil)
+            }
+            let stretch = Schedule.stretch(hold: .fifteen, leadIn: leadIn)
+            #expect(stretch.secondsUntilNextSound(after: 0, within: quiet) == leadIn)
+        }
+    }
+
+    @Test func restIsQuietBetweenItsAnnouncements() {
+        let rest = Schedule.rest()
+        let quiet = ActivitySession.audioQuietTime
+        #expect(rest.secondsUntilNextSound(after: 0, within: quiet) == nil)
+        #expect(rest.secondsUntilNextSound(after: 28, within: quiet) == 2)
+        #expect(rest.secondsUntilNextSound(after: 299, within: quiet) == 1)  // "rest finished"
+    }
 }
