@@ -24,7 +24,7 @@ struct StretchScheduleTests {
         (.thirty, 3, 258),
         (.sixty, 3, 438),
         (.fifteen, 5, 170),
-        (.sixty, 5, 440),
+        (.sixty, 5, 440)
     ])
     func totalLength(hold: StretchHold, leadIn: Int, seconds: Int) {
         let schedule = Schedule.stretch(hold: hold, leadIn: leadIn)
@@ -40,7 +40,7 @@ struct StretchScheduleTests {
         #expect(labels == [
             "Ready 3", "Ready 1", "Left 15", "Left 1",
             "Ready 3", "Ready 1", "Right 15", "Right 1",
-            "Rest 30", "Rest 1",
+            "Rest 30", "Rest 1"
         ])
     }
 
@@ -50,7 +50,7 @@ struct StretchScheduleTests {
         #expect(details == [
             "Round 1 of 3", "Round 1 of 3",
             "Round 2 of 3", "Round 2 of 3",
-            "Round 3 of 3", "Round 3 of 3",
+            "Round 3 of 3", "Round 3 of 3"
         ])
     }
 
@@ -64,7 +64,7 @@ struct StretchScheduleTests {
             18: [.speak("right"), .haptic(.directionUp)],
             21: [.tone(.high), .haptic(.start)],
             33: [.speak("three")], 34: [.speak("two")], 35: [.speak("one")],
-            36: [.speak("rest")],
+            36: [.speak("rest")]
         ])
     }
 

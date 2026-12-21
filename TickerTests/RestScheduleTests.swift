@@ -35,7 +35,7 @@ struct RestScheduleTests {
             180: [.speak("three minutes")],
             210: [.speak("three minutes thirty")],
             240: [.speak("four minutes")],
-            270: [.speak("four minutes thirty")],
+            270: [.speak("four minutes thirty")]
         ])
     }
 

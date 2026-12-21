@@ -29,7 +29,7 @@ struct TickerApp: App {
         AppDependencyManager.shared.add(dependency: session)
         _session = State(initialValue: session)
     }
-    
+
     var body: some Scene {
         WindowGroup {
             ContentView()

@@ -12,7 +12,7 @@ struct TickerShortcuts: AppShortcutsProvider {
             intent: StartCounting(),
             phrases: [
                 "Start \(.applicationName)",
-                "Count reps with \(.applicationName)",
+                "Count reps with \(.applicationName)"
             ],
             shortTitle: "Start Reps",
             systemImageName: "figure.core.training"
@@ -21,7 +21,7 @@ struct TickerShortcuts: AppShortcutsProvider {
             intent: StartRest(),
             phrases: [
                 "Rest with \(.applicationName)",
-                "Start \(.applicationName) rest",
+                "Start \(.applicationName) rest"
             ],
             shortTitle: "Rest",
             systemImageName: "timer"
@@ -32,7 +32,7 @@ struct TickerShortcuts: AppShortcutsProvider {
                 "Hold with \(.applicationName)",
                 "Hold \(\.$hold) with \(.applicationName)",
                 "Stretch with \(.applicationName)",
-                "Stretch \(\.$hold) with \(.applicationName)",
+                "Stretch \(\.$hold) with \(.applicationName)"
             ],
             shortTitle: "Hold",
             systemImageName: "figure.flexibility"

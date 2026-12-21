@@ -18,7 +18,7 @@ enum StretchHold: Int, CaseIterable, Identifiable, AppEnum {
     static let caseDisplayRepresentations: [StretchHold: DisplayRepresentation] = [
         .fifteen: "15 seconds",
         .thirty: "30 seconds",
-        .sixty: "60 seconds",
+        .sixty: "60 seconds"
     ]
 
     var id: Int { rawValue }

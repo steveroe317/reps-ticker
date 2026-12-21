@@ -22,7 +22,7 @@ struct ScheduleTests {
             .rest,
             segments: [
                 Segment(duration: 2, label: "A", detail: { "\($0.offset)" }, startCues: [.speak("a")]),
-                Segment(duration: 1, label: "B", startCues: [.tone(.high)]),
+                Segment(duration: 1, label: "B", startCues: [.tone(.high)])
             ],
             finishCues: [.speak("done")]
         )
@@ -52,7 +52,7 @@ struct ScheduleTests {
             .reps,
             leadIn: [positionSegment("L", duration: 2)],
             body: [
-                Segment(duration: 2, label: { "C\($0.cycle)" }, cues: { _ in [] }),
+                Segment(duration: 2, label: { "C\($0.cycle)" }, cues: { _ in [] })
             ],
             stopCues: { _ in [] }
         )
@@ -88,7 +88,7 @@ struct ScheduleTests {
                         continueCues: [.tone(.high), .haptic(.start)]
                     )
                 ),
-                Segment(duration: 2, label: "C", startCues: [.speak("c")], resume: .fromStart),
+                Segment(duration: 2, label: "C", startCues: [.speak("c")], resume: .fromStart)
             ],
             repeats: false,
             stopCues: { _ in [.speak("stopped")] },
@@ -153,7 +153,7 @@ struct ScheduleTests {
             segments: [
                 Segment(duration: 2, label: "A", startCues: [.speak("a")]),
                 Segment(duration: 2, label: "B", startCues: [.haptic(.start)]),
-                Segment(duration: 1, label: "C", startCues: [.tone(.high)]),
+                Segment(duration: 1, label: "C", startCues: [.tone(.high)])
             ],
             finishCues: [.speak("done")]
         )

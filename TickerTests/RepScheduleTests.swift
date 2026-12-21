@@ -16,7 +16,7 @@ struct RepScheduleTests {
         #expect(labels == [
             "Ready 3", "Ready 2", "Ready 1",
             "Engage", "Engage", "Pause", "Back", "Back", "Pause",
-            "Engage", "Engage", "Pause", "Back", "Back", "Pause",
+            "Engage", "Engage", "Pause", "Back", "Back", "Pause"
         ])
     }
 
@@ -25,7 +25,7 @@ struct RepScheduleTests {
         #expect(cues == [
             [.speak("ready")], [], [],
             [.speak("1")], [], [.tone(.low)], [.tone(.high)], [], [.tone(.low)],
-            [.speak("2")],
+            [.speak("2")]
         ])
     }
 

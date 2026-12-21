@@ -41,7 +41,7 @@ extension Schedule {
                 engage,
                 Segment(duration: 1, label: "Pause", detail: repsDone, startCues: [.tone(.low)]),
                 Segment(duration: 2, label: "Back", detail: repsDone, startCues: [.tone(.high)]),
-                Segment(duration: 1, label: "Pause", detail: repsDone, startCues: [.tone(.low)]),
+                Segment(duration: 1, label: "Pause", detail: repsDone, startCues: [.tone(.low)])
             ],
             stopCues: { completed in
                 completed > 0 ? [.speak("\(completed) completed")] : []

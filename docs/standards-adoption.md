@@ -106,8 +106,10 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
 - **App icon** (gap 15): rebuild it in Icon Composer as an `AppIcon.icon` for both targets,
   then remove the PNG exception from `CLAUDE.md`. Settle the SF Symbols question in
   `docs/app-store-readiness.md` (B4) at the same time.
-- **Lint:** 25 baselined findings. The 18 `trailing_comma` and `trailing_whitespace` ones
-  can go with `swiftlint --fix` in a separate commit; the rest need a look.
+- **Lint:** 7 baselined findings: `type_name` 3, `static_over_final_class` 2,
+  `type_body_length` 1, `empty_count` 1. The 18 `trailing_comma` and `trailing_whitespace`
+  findings were fixed with `swiftlint --fix` on 2026-12-20. The `empty_count` one is a false
+  positive (`session.count` is a rep count, not a collection), so its autofix was reverted.
 - **Release tag:** 0.1 shipped to TestFlight without a tag. Tag each release from now on.
 - **`handbook/adoption.md`** in dev-standards: tick off the reps-ticker items, and record the
   third scheme for watch apps as a lesson for the template.

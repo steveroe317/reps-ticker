@@ -278,7 +278,7 @@ struct ActivitySessionTests {
         #expect(session.label == "Ready 3")
         #expect(session.detail == "Round 1 of 3")
         #expect(cues.played == [
-            .speak("resuming"), .haptic(.start), .speak("left"), .haptic(.directionUp),
+            .speak("resuming"), .haptic(.start), .speak("left"), .haptic(.directionUp)
         ])
         cues.reset()
         session.advance(to: 3)
