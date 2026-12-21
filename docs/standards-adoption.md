@@ -13,8 +13,8 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   and a unit and UI test target for each. Shared code lives in `Core/`.
 - Every build setting lives in `project.pbxproj`. There are no `.xcconfig` files.
 - Schemes: `Ticker` and `Ticker Watch App`, both shared.
-- Not shipped yet: no tags, version 0.2 (build 1). `docs/app-store-readiness.md` targets the
-  first TestFlight upload.
+- 0.1 went out as a TestFlight beta (the version was bumped to 0.2 on 2025-02-14). No App
+  Store release and no tags. `docs/app-store-readiness.md` targets the next TestFlight upload.
 - `docs/architecture.md`, `docs/code-reviews/YYYY-MM-DD.md` and `docs/app-store-readiness.md`
   already follow the standard layout.
 
@@ -28,7 +28,7 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
 | 4 | `plans/` → `docs/plans/`; update the references in `docs/architecture.md` (the code reviews are never edited, so their old paths stay) | 2 Template | S | Low |
 | 5 | `Icons/Ticker Icon.pxd` → `design/app-icon/ticker-icon.pxd`. Delete `Icons/Ticker Icon.png`, which is byte-identical to the PNG in both asset catalogs. Add `design/README.md`. Update the path in `docs/app-store-readiness.md` | 2 Template | S | Low |
 | 6 | No `LICENSE` | 2 Template | S | Low |
-| 7 | No `CHANGELOG.md`; start it at 0.2 from git history, with `[Unreleased]` on top | 3 Docs | S | Low |
+| 7 | No `CHANGELOG.md`; start it from git history: `[0.1]` (TestFlight beta) and the 0.2 work under `[Unreleased]` | 3 Docs | S | Low |
 | 8 | `CLAUDE.md` only imports `AGENTS.md`; reshape to the template (imports, platforms, commands, exceptions) | 3 Docs | S | Low |
 | 9 | All build settings in `project.pbxproj`; move them to `Config/` and empty the `buildSettings` blocks | 4 Build settings | L | Medium: a dropped setting can break signing, the watch embed or tests. Caught by the before/after diff |
 | 10 | Version numbers disagree: app and watch app 0.2, test targets 1.0. Set once in `Project-App.xcconfig` | 4 Build settings | S | Low |
@@ -63,7 +63,10 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   plus the untagged design-assets changes), so `_commit` is `v1.2.0-2-g82c0393`. Run
   `/dev-standards:conform` once v2.0.0 is tagged. `Config/` is created but not yet set as
   base configurations, so effective build settings are unchanged (all 12 diffs empty).
-- [ ] 3. CLAUDE.md and docs
+- [x] 3. CLAUDE.md and docs. `CLAUDE.md` reshaped, with the two exceptions. It held no
+  architecture text, so nothing moved; the toolchain line in `docs/architecture.md` matches
+  the build settings. `CHANGELOG.md` started at `[0.1]`. The commands in `CLAUDE.md` use the
+  current scheme names until step 4 renames them.
 - [ ] 4. Build settings
 - [ ] 5. Lint baseline
 - [ ] 6. Finish
