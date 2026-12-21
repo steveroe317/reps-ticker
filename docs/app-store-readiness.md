@@ -53,14 +53,15 @@ Store Connect accounts, and whether the name is available.
 **Not ready for App Store review; ready for internal TestFlight once the accounts are set up.**
 B1 is resolved: the watch app no longer declares HealthKit, Health usage strings,
 `workout-processing` or background audio; on a watch the cues keep playing wrist-down; and
-HealthKit is off on the watch App ID (R6). Two blockers are left: the unverified iPhone
-background-audio mode (B2), and no privacy policy or support URL (B3).
+HealthKit is off on the watch App ID (R6). B3 is resolved too: the privacy policy and support
+page are live and entered in App Store Connect. One blocker is left: the unverified iPhone
+background-audio mode (B2).
 
 | Goal | Ready? | What stands in the way |
 |---|---|---|
 | Internal TestFlight | Yes, after account setup | The App Store Connect record, archive and upload |
-| External TestFlight | No | B2, B3; beta description and feedback email |
-| App Store | No | B2, B3, screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
+| External TestFlight | No | B2; beta description and feedback email |
+| App Store | No | B2, screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
 
 ## Status since 2026-12-09
 
@@ -70,7 +71,7 @@ background-audio mode (B2), and no privacy policy or support URL (B3).
 |---|---|---|
 | B1 HealthKit on the watch | Blocker | **Resolved** (`993d8a9`). The entitlement, both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes: audio` are gone, audio continues wrist-down on a watch, and HealthKit is off on the App ID (R6). |
 | B2 iPhone background audio | Blocker | **Open.** Needs the device test below. |
-| B3 Privacy policy and support URL | Blocker | **Open.** `docs/privacy-policy.md` and `docs/support.md` written 2026-12-21; not yet published. |
+| B3 Privacy policy and support URL | Blocker | **Resolved** 2026-12-21. Both pages are live on roedesigns.com and entered in App Store Connect. |
 | B4 Icon figure and the SF Symbols license | Blocker | **Resolved.** The figure is original artwork (`design/app-icon/notes.md`). |
 | C2 Export compliance | Warning | **Resolved.** `ITSAppUsesNonExemptEncryption = NO` is in the built app. |
 | C3 Privacy manifest | Recommended | Still recommended; still not required. |
@@ -93,16 +94,16 @@ Must be fixed before external TestFlight or App Store review.
   notes. If nothing survives, remove the mode; the app keeps the screen awake while an
   activity runs, so it works in the foreground.
 
-- [ ] **B3. No privacy policy or support URL** (Guideline 5.1.1(i); required App Store
+- [x] **B3. No privacy policy or support URL** (Guideline 5.1.1(i); required App Store
   Connect fields). Ticker collects nothing: no network calls, no analytics, no stored personal
   data, logs stay on the device.
   **Fix:** write `docs/privacy-policy.md` ("Ticker does not collect, store or share any
   personal data…") and `docs/support.md` (what the app does, a contact email), without
   tables. Publish both with `/dev-standards:sites-page` and enter the URLs in App Store
   Connect.
-  **Progress (2026-12-21):** both docs are written, using ZoneScope's as a model. Still to do:
-  publish them at `https://www.roedesigns.com/reps-ticker/privacy-policy` and
-  `…/reps-ticker/support`, and enter the URLs in App Store Connect.
+  **Done 2026-12-21:** both docs are written, using ZoneScope's as a model, and published at
+  `https://www.roedesigns.com/reps-ticker/privacy-policy` and
+  `https://www.roedesigns.com/reps-ticker/support`. Both URLs are entered in App Store Connect.
 
 ## Review survivability risks
 
@@ -156,8 +157,8 @@ Must be fixed before external TestFlight or App Store review.
 | Screenshots (each required size) | ❌ | None yet (A1). Required: iPhone 6.9" (1320 × 2868), iPad 13" (2064 × 2752), Apple Watch (416 × 496 on Series 11). The simulators above produce exactly these sizes. Show running states (reps, rest, a hold, paused), not the idle screen. Keep them in `design/store/ios/`. |
 | App Preview | Recommended | A2: the app is about sound; a 15–30 s preview with captions shows it. |
 | Description and keywords | ❌ | None in the repo (A4). The draft below is still accurate. |
-| Privacy policy URL | ❌ | B3. Source in `docs/privacy-policy.md`; planned URL `https://www.roedesigns.com/reps-ticker/privacy-policy`, not yet live. |
-| Support URL | ❌ | B3. Source in `docs/support.md`; planned URL `https://www.roedesigns.com/reps-ticker/support`, not yet live. |
+| Privacy policy URL | ✅ | `https://www.roedesigns.com/reps-ticker/privacy-policy`, from `docs/privacy-policy.md`. Live, loads signed out, and entered in App Store Connect (2026-12-21). |
+| Support URL | ✅ | `https://www.roedesigns.com/reps-ticker/support`, from `docs/support.md`. Live and entered in App Store Connect (2026-12-21). Revise its "Can I lock my iPhone?" answer once B2 is settled. |
 | Age rating | To do | Answer the questionnaire, including Shared Location and Dating and Relationships (both "no"). Expect 4+. Required for every app by 2027-01-12. |
 | Category | ✅ | `public.app-category.healthcare-fitness`; match it in App Store Connect. |
 
@@ -196,7 +197,7 @@ verified on a watch; the iPhone background behavior depends on B2.
 - [ ] App record: a unique name (S1: "Ticker" alone is very likely taken; reserve something like *Ticker: Rep & Stretch Timer* early), primary language English (U.S.), SKU
 - [ ] Category Health & Fitness; content rights (bundled original tones, system voices)
 - [ ] Age rating questionnaire, including the 2026 descriptors
-- [ ] App Privacy label completed: "Data Not Collected"; Privacy Policy URL (B3)
+- [ ] App Privacy label completed: "Data Not Collected"; Privacy Policy URL entered (done 2026-12-21)
 - [ ] Accessibility Nutrition Labels: optional; claim only what R4 supports
 - [ ] Availability: untick Mac and Apple Vision Pro
 - [ ] Review notes (test account, how to reach features, HealthKit or other data the reviewer may lack): draft below
@@ -247,8 +248,8 @@ verified on a watch; the iPhone background behavior depends on B2.
    internal TestFlight. Both App IDs are registered, with HealthKit off.
 2. Run the internal test script; settle iPhone background audio (B2) and the Siri cue issues
    (M1, M2).
-3. Publish the privacy policy and support page (B3; the text is written); answer the age rating, App
-   Privacy and EU trader questions.
+3. Answer the age rating, App Privacy and EU trader questions. (B3, the privacy policy and
+   support page, is done.)
 4. Pin the speech voice (R5); fix button contrast and hide the decorative symbol (R4); add a
    `ScrollView` on iOS (C4).
 5. Add `SiriTipView` and a "How it works" sheet; improve the iPad layout (R1).

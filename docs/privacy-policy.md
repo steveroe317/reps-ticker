@@ -4,7 +4,7 @@ _Last updated: 2026-12-21_
 
 > **Note for maintainers:** this is the source text for the privacy policy that must be
 > hosted at a public URL and entered in App Store Connect as the Privacy Policy URL. It is
-> to be hosted at https://www.roedesigns.com/reps-ticker/privacy-policy (not yet live). Keep
+> hosted at https://www.roedesigns.com/reps-ticker/privacy-policy (published 2026-12-21). Keep
 > this file and the hosted page in sync, and keep the App Store Connect App Privacy label
 > ("Data Not Collected") in step with it.
 
