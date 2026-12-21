@@ -1,0 +1,14 @@
+// TickerWatchAppUITests.xcconfig
+// UI test target for the watch app. Owned by this app.
+// Set as the "Ticker Watch AppUITests" target's base configuration for both Debug and Release.
+
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = watchos watchsimulator
+TARGETED_DEVICE_FAMILY = 4
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.roedesigns.fitness.Ticker.WatchAppUITests
+GENERATE_INFOPLIST_FILE = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+
+TEST_TARGET_NAME = Ticker Watch App

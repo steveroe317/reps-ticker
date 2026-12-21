@@ -67,6 +67,19 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   architecture text, so nothing moved; the toolchain line in `docs/architecture.md` matches
   the build settings. `CHANGELOG.md` started at `[0.1]`. The commands in `CLAUDE.md` use the
   current scheme names until step 4 renames them.
-- [ ] 4. Build settings
+- [x] 4. Build settings (confirmed in Xcode 2026-12-20). Every `buildSettings` block is
+  empty; the project uses `Config/Project-Debug|Release.xcconfig` and one xcconfig per
+  target. The before/after diff shows only intended changes:
+  - Test targets: version 1.0 → 0.2, team `UU7QAR4ZXB` → `D566793B9V`, bundle IDs
+    `com.roedesigns.scanners.*` → `com.roedesigns.fitness.Ticker.*`, and they gain
+    `SWIFT_APPROACHABLE_CONCURRENCY = YES`.
+  - All targets gain `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`, which needed
+    `import Foundation` in `Core/Schedules.swift`.
+  - The app gains `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` (agreed 2026-12-20).
+  - The other platform's deployment target (watchOS on iOS targets, iOS on watch targets)
+    is 26.0 instead of the SDK default 27.3. It has no effect.
+  - Schemes: `Ticker-Development`, `TickerWatch-Development` and `Ticker-Production`. The
+    watch scheme is a third scheme because one scheme can't test both platforms; recorded
+    under the watchOS exception in `CLAUDE.md`.
 - [ ] 5. Lint baseline
 - [ ] 6. Finish

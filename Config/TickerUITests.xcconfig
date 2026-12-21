@@ -1,0 +1,10 @@
+// TickerUITests.xcconfig
+// UI test target for the iOS app. Owned by this app.
+// Set as the TickerUITests target's base configuration for both Debug and Release.
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.roedesigns.fitness.Ticker.TickerUITests
+GENERATE_INFOPLIST_FILE = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+
+TEST_TARGET_NAME = Ticker

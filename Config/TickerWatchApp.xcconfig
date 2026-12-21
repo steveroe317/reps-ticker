@@ -1,0 +1,30 @@
+// TickerWatchApp.xcconfig
+// Settings for the "Ticker Watch App" target. Owned by this app.
+// Set as the target's base configuration for both Debug and Release.
+
+// watchOS is a separate target (an exception in CLAUDE.md), so it overrides the
+// platform settings in Project-App.xcconfig.
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = watchos watchsimulator
+TARGETED_DEVICE_FAMILY = 4
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.roedesigns.fitness.Ticker.watchkitapp
+SKIP_INSTALL = YES
+
+// Standard for app targets: the main actor is the default isolation.
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+
+CODE_SIGN_ENTITLEMENTS = Ticker Watch App/Ticker Watch App.entitlements
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = Ticker-Watch-App-Info.plist
+ENABLE_PREVIEWS = YES
+DEVELOPMENT_ASSET_PATHS = "Ticker Watch App/Preview Content"
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+SWIFT_EMIT_LOC_STRINGS = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+
+INFOPLIST_KEY_CFBundleDisplayName = Ticker
+INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown
+INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.roedesigns.fitness.Ticker

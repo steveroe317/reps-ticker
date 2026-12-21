@@ -1,0 +1,15 @@
+// TickerWatchAppTests.xcconfig
+// Unit test target for the watch app. Owned by this app.
+// Set as the "Ticker Watch AppTests" target's base configuration for both Debug and Release.
+
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = watchos watchsimulator
+TARGETED_DEVICE_FAMILY = 4
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.roedesigns.fitness.Ticker.WatchAppTests
+GENERATE_INFOPLIST_FILE = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/Ticker Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ticker Watch App
+BUNDLE_LOADER = $(TEST_HOST)

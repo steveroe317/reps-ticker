@@ -3,6 +3,8 @@
 //  Ticker
 //
 
+import Foundation
+
 extension Schedule {
     /// Six-second reps — engage 2 s, pause 1 s, back 2 s, pause 1 s — after a "Ready" countdown.
     ///
