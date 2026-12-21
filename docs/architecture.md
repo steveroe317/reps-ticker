@@ -233,7 +233,8 @@ The watch app has no HealthKit entitlement, Health usage strings, `workout-proce
 or `UIBackgroundModes: audio` (removed 2026-12-20). They were added before the extended runtime
 session and did nothing: `workout-processing` applies only to an `HKWorkoutSession`, which the
 app doesn't start, and speech plays because the session keeps the app running.
-`physical-therapy` is the only background mode the watch needs.
+`physical-therapy` is the only background mode the watch needs; with it alone, cues keep
+playing on a watch with the wrist down and the screen dark (checked 2026-12-20).
 
 Both platforms use text styles, so the UI follows Dynamic Type. The idle screen's buttons sit
 in a row where they fit and stack where they don't (the watch, large text sizes); `Menu` is

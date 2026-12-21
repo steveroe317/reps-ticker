@@ -1,27 +1,35 @@
 # App Store Readiness — 2026-12-20
 
-App version `0.2` (build `1`), commit `7f01020`. Platforms: iOS, iPadOS, watchOS (the watch
+App version `0.2` (build `1`), commit `993d8a9`. Platforms: iOS, iPadOS, watchOS (the watch
 app is embedded in the iOS app).
 
-Refreshes the audit of 2026-12-09 (at `64d91c7`). The finding IDs (B1, R1, A1, …) are kept,
-so each can be followed across both versions. Code-review IDs (M1, L8, …) refer to
+Second refresh today. It follows the audit of 2026-12-20 at `7f01020`, which refreshed the one
+of 2026-12-09 at `64d91c7`. The only change since is `993d8a9`, which removes the watch app's
+unused HealthKit setup (B1). The finding IDs (B1, R1, A1, …) are kept, so each can be followed
+across versions. Code-review IDs (M1, L8, …) refer to
 `docs/code-reviews/2026-12-09.md`.
 
 ## How this was checked
 
 - Read `CLAUDE.md`, `STANDARDS.md`, `docs/architecture.md`, `CHANGELOG.md`, the previous
-  audit, both `Info.plist` files, the watch entitlements, the target xcconfigs and
-  `design/app-icon/notes.md`.
-- Built and tested with `Ticker-Development` (103 iOS unit tests pass) and
-  `TickerWatch-Development` (watch unit tests pass). No compiler warnings.
-- Archived with `Ticker-Production` (Release, unsigned). The `.app` is 6.8 MB with the watch
-  app embedded. Read the archived `Info.plist` files and asset catalogs.
+  audit, both `Info.plist` files, the target xcconfigs and `design/app-icon/notes.md`. The
+  watch entitlements file no longer exists.
+- Reviewed `git diff 7f01020..HEAD`: the HealthKit removal, plus its `docs/architecture.md`
+  and `CHANGELOG.md` entries. No Swift code changed.
+- Built and tested with `Ticker-Development` (iOS unit tests pass) and
+  `TickerWatch-Development` (watch unit tests pass). No compiler warnings; SwiftLint clean.
+- Archived with `Ticker-Production` (Release, unsigned): no warnings. The `.app` is 6.8 MB
+  with the watch app embedded. In the archive, the watch `Info.plist` has only
+  `WKBackgroundModes: physical-therapy`, with no `NSHealth…` keys or `UIBackgroundModes`. The
+  watch binary doesn't link HealthKit, and the watch target no longer sets
+  `CODE_SIGN_ENTITLEMENTS`. The iOS `Info.plist` is unchanged (`UIBackgroundModes: audio`,
+  `ITSAppUsesNonExemptEncryption = NO`).
 - Scanned both release binaries for required-reason API symbols (`UserDefaults`, file
   timestamps, `stat`, boot time, disk space, keyboards): none found. Searched the code for
   debug-only paths, test endpoints and URLs: none.
 - Launched both apps on simulators (iPhone 17 Pro Max, iPad Pro 13-inch (M5), Apple Watch
   Series 11 (46 mm)): each opens to a working idle screen.
-- Store rules consulted on 2026-12-20:
+- Store rules consulted on 2026-12-20, and checked again for this refresh:
   - [SDK minimum requirements](https://developer.apple.com/news/upcoming-requirements/?id=04282026a)
     and [Upcoming Requirements](https://developer.apple.com/news/upcoming-requirements/?id=02032026a):
     since 2026-04-28, uploads must be built with Xcode 26 or later and the iOS 26 / watchOS 26
@@ -31,29 +39,36 @@ so each can be followed across both versions. Code-review IDs (M1, L8, …) refe
     the 13+/16+/18+ questionnaire, plus the Shared Location and Dating and Relationships
     descriptors, which every app must answer by 2027-01-12.
   - [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
+  - [App Store Connect release notes](https://developer.apple.com/help/app-store-connect/release-notes/):
+    uploads built with Xcode 27.3 and the 27.3 SDKs are accepted for the App Store (2026-12-14).
+  - [Upcoming Requirements](https://developer.apple.com/support/upcoming-requirements/): no
+    new requirement since the first audit today. Apple has warned that reviews may take longer
+    from December 20 to 26.
 
 Not checked: anything on a physical device, signing and upload, the Apple Developer and App
 Store Connect accounts, and whether the name is available.
 
 ## Verdict
 
-**Not ready for App Store review; nearly ready for internal TestFlight.** The code hasn't
-changed in substance since 2026-12-09, so its blockers stand: unused HealthKit on the watch
-(B1), the unverified iPhone background-audio mode (B2), and no privacy policy or support URL
-(B3). The icon question (B4) and export compliance (C2) are resolved, and the icon is now an
-Icon Composer icon.
+**Not ready for App Store review; ready for internal TestFlight once the accounts are set up.**
+B1 is resolved: the watch app no longer declares HealthKit, Health usage strings,
+`workout-processing` or background audio; on a watch the cues keep playing wrist-down; and
+HealthKit is off on the watch App ID (R6). Two blockers are left: the unverified iPhone
+background-audio mode (B2), and no privacy policy or support URL (B3).
 
 | Goal | Ready? | What stands in the way |
 |---|---|---|
-| Internal TestFlight | Nearly | Account setup: App IDs, the App Store Connect record, archive and upload. Fixing B1 first is worthwhile. |
-| External TestFlight | No | B1, B2, B3; beta description and feedback email |
-| App Store | No | B1–B3, screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
+| Internal TestFlight | Yes, after account setup | The App Store Connect record, archive and upload |
+| External TestFlight | No | B2, B3; beta description and feedback email |
+| App Store | No | B2, B3, screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
 
 ## Status since 2026-12-09
 
+"Now" is as of `993d8a9`.
+
 | ID | Then | Now |
 |---|---|---|
-| B1 HealthKit on the watch | Blocker | **Open.** Entitlement, both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes: audio` are unchanged. |
+| B1 HealthKit on the watch | Blocker | **Resolved** (`993d8a9`). The entitlement, both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes: audio` are gone, audio continues wrist-down on a watch, and HealthKit is off on the App ID (R6). |
 | B2 iPhone background audio | Blocker | **Open.** Needs the device test below. |
 | B3 Privacy policy and support URL | Blocker | **Open.** No `docs/privacy-policy.md` or `docs/support.md`. |
 | B4 Icon figure and the SF Symbols license | Blocker | **Resolved.** The figure is original artwork (`design/app-icon/notes.md`). |
@@ -63,22 +78,11 @@ Icon Composer icon.
 | A3 App icon | Flat PNG | **Done.** Icon Composer `AppIcon.icon` in both apps. |
 | Signing of test targets, tracked `xcuserdata` | Warning | **Resolved** during the dev-standards adoption. |
 | R1–R5, A1, A2, A4 | Risks and assets | **Open.** No code or asset changes address them yet. |
+| R6 Watch App ID | — | **New and done**, from B1: the wrist-down check passed and HealthKit is off on the App ID. |
 
 ## Blockers
 
 Must be fixed before external TestFlight or App Store review.
-
-- [ ] **B1. The watch app declares HealthKit and `workout-processing` but uses neither**
-  (Guidelines 2.5.1, 2.5.4, 5.1.1). `Ticker Watch App/Ticker Watch App.entitlements` has
-  `com.apple.developer.healthkit`. `Ticker-Watch-App-Info.plist` has `NSHealthShareUsageDescription`
-  and `NSHealthUpdateUsageDescription`, both naming "the RepsTicker app" and describing a use
-  the app doesn't make, plus `WKBackgroundModes: workout-processing` and
-  `UIBackgroundModes: audio`. No HealthKit API is called; the watch's runtime comes from a
-  `WKExtendedRuntimeSession` with `physical-therapy`.
-  **Fix:** remove the HealthKit entitlement (and the entitlements file if nothing is left),
-  both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes`. Turn
-  HealthKit off on the watch App ID. Confirm on a watch that cues continue wrist-down with
-  `physical-therapy` alone, and record the decision in `docs/architecture.md`.
 
 - [ ] **B2. iPhone background audio must work as declared, or go** (Guideline 2.5.4).
   `Ticker/Info.plist` declares `UIBackgroundModes: audio`, and reviewers check it by locking
@@ -118,6 +122,12 @@ Must be fixed before external TestFlight or App Store review.
 - [ ] **R5. Non-English devices** (M3). English cue text is read by the device language's
   voice. Pin an `en-US` voice until the app is localized, and set the primary language to
   English (U.S.).
+- [x] **R6. Watch App ID after the HealthKit removal** (B1 follow-up). **Done 2026-12-20.**
+  The removal is sound: an `HKWorkoutSession` is never started, so `workout-processing` was
+  inert, and the extended runtime session gets its type, `physical-therapy`, from the one
+  `WKBackgroundModes` entry left. On a watch, with this build, audio keeps playing while the
+  watch face is dark. HealthKit is turned off on the watch App ID,
+  `com.roedesigns.fitness.Ticker.watchkitapp`.
 
 ## Build and configuration
 
@@ -127,8 +137,8 @@ Must be fixed before external TestFlight or App Store review.
 | Version / build number | ✅ | `0.2 (1)`, set once in `Config/Project-App.xcconfig`, so every target agrees. Raise the build for each upload; consider `1.0.0` for the first App Store version. Tag each release (`STANDARDS.md`). |
 | SDK and toolchain | ✅ | Built with Xcode 27.3 (iOS 27 / watchOS 27 SDK), above the Xcode 26 / SDK 26 minimum. Deployment targets iOS 26 and watchOS 26. |
 | App icon (all platforms) | ✅ | `Ticker/AppIcon.icon` (Icon Composer) in both apps, compiled into each asset catalog with its layers; no placeholder icon. Source and notes in `design/app-icon/`. |
-| Usage-description strings | ❌ | iPhone: none needed. Watch: the two `NSHealth…` strings are inaccurate and name another app (B1). |
-| Entitlements and capabilities | ❌ | Watch HealthKit unused (B1). iPhone background audio unverified (B2). |
+| Usage-description strings | ✅ | None needed on either platform, and none declared. The watch's `NSHealth…` strings are gone (B1). |
+| Entitlements and capabilities | ⚠️ | The watch has no entitlements, and its only background mode is `physical-therapy`, which `WatchRuntimeHost` uses; wrist-down verified on a watch. iPhone background audio unverified (B2). |
 | Privacy manifest | ⚠️ Recommended | None. No required-reason APIs or third-party SDKs, so not required; a minimal `PrivacyInfo.xcprivacy` (no tracking, no data, no reasons) is cheap. |
 | Export compliance key | ✅ | `ITSAppUsesNonExemptEncryption = NO` in the built app's `Info.plist`. |
 | Release build / production config | ✅ | `Ticker-Production` archives Release with no warnings; no debug-only code, test endpoints or network access. |
@@ -172,14 +182,14 @@ Must be fixed before external TestFlight or App Store review.
 - **Keywords** (100 max): *rep counter,calisthenics,slow reps,interval,stretch
   timer,workout,cadence,tempo,bodyweight,rest timer*
 
-Check the description against the build before publishing: "wrist down" depends on B1's
-device check, and the background behavior on B2.
+Check the description against the build before publishing: "even with your wrist down" is
+verified on a watch; the iPhone background behavior depends on B2.
 
 ## App Store Connect checklist
 
 - [ ] Developer Program membership and agreements for team `D566793B9V`
 - [ ] EU Digital Services Act trader status declared
-- [ ] App IDs `com.roedesigns.fitness.Ticker` and `…Ticker.watchkitapp` registered, HealthKit off (B1)
+- [x] App IDs `com.roedesigns.fitness.Ticker` and `…Ticker.watchkitapp` registered, HealthKit off on both (confirmed 2026-12-20; it was never on for the iOS App ID)
 - [ ] App record: a unique name (S1: "Ticker" alone is very likely taken; reserve something like *Ticker: Rep & Stretch Timer* early), primary language English (U.S.), SKU
 - [ ] Category Health & Fitness; content rights (bundled original tones, system voices)
 - [ ] Age rating questionnaire, including the 2026 descriptors
@@ -214,7 +224,8 @@ device check, and the background behavior on B2.
 1. Rep sets with music playing: is the music lowered for each cue and back up after?
 2. Rest and 60 s holds: are the cues on time, and does music come back up between them?
 3. Lock the iPhone during reps, then during a rest. Note exactly what you hear (B2).
-4. Watch: reps and a stretch with the wrist down, with and without AirPods.
+4. Watch: reps, a rest and a stretch with the wrist down, with and without AirPods. Do the
+   cues continue with the screen dark? (Passed on one watch on 2026-12-20.)
 5. Every Siri phrase, app closed and open, on phone and watch. Did you hear "paused",
    "resuming" or "N completed" after each (M1, M2)?
 6. Anything late, doubled or missing, with the time and device.
@@ -223,24 +234,23 @@ device check, and the background behavior on B2.
 
 - No `docs/privacy-policy.md` or `docs/support.md` (B3).
 - No release runbook; `/dev-standards:release` and this file cover it for now.
-- `docs/architecture.md` still calls HealthKit and `workout-processing` "unresolved" (B1) and
-  says only a manual lock suspends the iPhone app (B2). Update both once decided.
+- `docs/architecture.md` now records the HealthKit decision (B1). It still says only a manual
+  lock suspends the iPhone app (B2); update that once B2 is decided.
 - `README.md` describes only reps (code review D1); store copy will likely start from it.
 - The 0.1 TestFlight build was never tagged. Tag `v0.2.0` when 0.2 is uploaded (`STANDARDS.md`).
 
 ## Prioritized actions
 
-1. Remove HealthKit, the `NSHealth…` strings, `workout-processing` and the watch audio mode;
-   check wrist-down on a watch (B1).
-2. Register App IDs, reserve the name, create the record, archive and upload 0.2 (1) for
-   internal TestFlight.
-3. Run the internal test script; settle background audio (B2) and the Siri cue issues
+1. Reserve the name, create the App Store Connect record, archive and upload 0.2 (1) for
+   internal TestFlight. Both App IDs are registered, with HealthKit off.
+2. Run the internal test script; settle iPhone background audio (B2) and the Siri cue issues
    (M1, M2).
-4. Write and publish the privacy policy and support page (B3); answer the age rating, App
+3. Write and publish the privacy policy and support page (B3); answer the age rating, App
    Privacy and EU trader questions.
-5. Pin the speech voice (R5); fix button contrast and hide the decorative symbol (R4); add a
+4. Pin the speech voice (R5); fix button contrast and hide the decorative symbol (R4); add a
    `ScrollView` on iOS (C4).
-6. Add `SiriTipView` and a "How it works" sheet; improve the iPad layout (R1).
-7. Capture screenshots for iPhone 6.9", iPad 13" and watch into `design/store/ios/`; record an
-   App Preview; finalize the metadata and review notes (A1, A2, A4).
-8. Optional: a minimal privacy manifest (C3); decide on `WKRunsIndependently`.
+5. Add `SiriTipView` and a "How it works" sheet; improve the iPad layout (R1).
+6. Capture screenshots for iPhone 6.9", iPad 13" and watch into `design/store/ios/`; record an
+   App Preview; finalize the metadata and review notes (A1, A2, A4). Allow for slower reviews
+   over December 20 to 26.
+7. Optional: a minimal privacy manifest (C3); decide on `WKRunsIndependently`.
