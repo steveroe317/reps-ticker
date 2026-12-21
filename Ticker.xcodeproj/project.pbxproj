@@ -40,9 +40,9 @@
 		2B87C0052C31FE4A0008724A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C0042C31FE4A0008724A /* ContentView.swift */; };
 		2B87C0072C31FE4B0008724A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B87C0062C31FE4B0008724A /* Assets.xcassets */; };
 		2B87C00A2C31FE4B0008724A /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B87C0092C31FE4B0008724A /* Preview Assets.xcassets */; };
-		2B87C0142C31FE4B0008724A /* Ticker_Watch_AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C0132C31FE4B0008724A /* Ticker_Watch_AppTests.swift */; };
-		2B87C01E2C31FE4B0008724A /* Ticker_Watch_AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C01D2C31FE4B0008724A /* Ticker_Watch_AppUITests.swift */; };
-		2B87C0202C31FE4B0008724A /* Ticker_Watch_AppUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C01F2C31FE4B0008724A /* Ticker_Watch_AppUITestsLaunchTests.swift */; };
+		2B87C0142C31FE4B0008724A /* TickerWatchAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C0132C31FE4B0008724A /* TickerWatchAppTests.swift */; };
+		2B87C01E2C31FE4B0008724A /* TickerWatchAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C01D2C31FE4B0008724A /* TickerWatchAppUITests.swift */; };
+		2B87C0202C31FE4B0008724A /* TickerWatchAppUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B87C01F2C31FE4B0008724A /* TickerWatchAppUITestsLaunchTests.swift */; };
 		2B93E5942C40BA6B00938677 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B93E5932C40BA6B00938677 /* ActivityView.swift */; };
 		2B93E5952C40DD3900938677 /* CoreContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAC965C2C3376DC001E0303 /* CoreContentView.swift */; };
 		2BAC965D2C3376DC001E0303 /* CoreContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAC965C2C3376DC001E0303 /* CoreContentView.swift */; };
@@ -114,6 +114,9 @@
 		FC65281E876CCDF57CC6B434 /* Cue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949FA39F7BA6773244C60FF3 /* Cue.swift */; };
 		FCC83582E010CF46E3B6A348 /* PreviewRuntimeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFB97D1D6B4CADEA7722316 /* PreviewRuntimeHost.swift */; };
 		FF3AE06A195F1F5A3309136C /* StartHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8C4C7456F707391FFF72F5 /* StartHold.swift */; };
+		2BADC2002CF0000000A1B2C3 /* ActivitySessionTests+HandOff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BADC1002CF0000000A1B2C3 /* ActivitySessionTests+HandOff.swift */; };
+		2BADC2012CF0000000A1B2C3 /* ActivitySessionTests+PauseAndResume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BADC1012CF0000000A1B2C3 /* ActivitySessionTests+PauseAndResume.swift */; };
+		2BADC2022CF0000000A1B2C3 /* ActivitySessionTests+OtherAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BADC1022CF0000000A1B2C3 /* ActivitySessionTests+OtherAudio.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -204,10 +207,10 @@
 		2B87C0062C31FE4B0008724A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2B87C0092C31FE4B0008724A /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		2B87C00F2C31FE4B0008724A /* Ticker Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Ticker Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		2B87C0132C31FE4B0008724A /* Ticker_Watch_AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticker_Watch_AppTests.swift; sourceTree = "<group>"; };
+		2B87C0132C31FE4B0008724A /* TickerWatchAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TickerWatchAppTests.swift; sourceTree = "<group>"; };
 		2B87C0192C31FE4B0008724A /* Ticker Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Ticker Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		2B87C01D2C31FE4B0008724A /* Ticker_Watch_AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticker_Watch_AppUITests.swift; sourceTree = "<group>"; };
-		2B87C01F2C31FE4B0008724A /* Ticker_Watch_AppUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticker_Watch_AppUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		2B87C01D2C31FE4B0008724A /* TickerWatchAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TickerWatchAppUITests.swift; sourceTree = "<group>"; };
+		2B87C01F2C31FE4B0008724A /* TickerWatchAppUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TickerWatchAppUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		2B93E5932C40BA6B00938677 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		2BAC965C2C3376DC001E0303 /* CoreContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreContentView.swift; sourceTree = "<group>"; };
 		2BCE06892C457094008B7B2D /* A3-220Hz.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "A3-220Hz.wav"; sourceTree = "<group>"; };
@@ -255,6 +258,9 @@
 		2BADC0072CF0000000A1B2C3 /* TickerWatchApp.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = TickerWatchApp.xcconfig; sourceTree = "<group>"; };
 		2BADC0082CF0000000A1B2C3 /* TickerWatchAppTests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = TickerWatchAppTests.xcconfig; sourceTree = "<group>"; };
 		2BADC0092CF0000000A1B2C3 /* TickerWatchAppUITests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = TickerWatchAppUITests.xcconfig; sourceTree = "<group>"; };
+		2BADC1002CF0000000A1B2C3 /* ActivitySessionTests+HandOff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivitySessionTests+HandOff.swift"; sourceTree = "<group>"; };
+		2BADC1012CF0000000A1B2C3 /* ActivitySessionTests+PauseAndResume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivitySessionTests+PauseAndResume.swift"; sourceTree = "<group>"; };
+		2BADC1022CF0000000A1B2C3 /* ActivitySessionTests+OtherAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivitySessionTests+OtherAudio.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -384,6 +390,9 @@
 			isa = PBXGroup;
 			children = (
 				3D778EA9FD5C9AAE2E47A8EB /* ActivitySessionTests.swift */,
+				2BADC1002CF0000000A1B2C3 /* ActivitySessionTests+HandOff.swift */,
+				2BADC1012CF0000000A1B2C3 /* ActivitySessionTests+PauseAndResume.swift */,
+				2BADC1022CF0000000A1B2C3 /* ActivitySessionTests+OtherAudio.swift */,
 				11C3609A95F2AB1FA53A36B5 /* FakeRuntimeHost.swift */,
 				8C36395C5C4DCED203B1C061 /* RecordingCuePlayer.swift */,
 				96D9E2A361516A32CF4E6000 /* RepScheduleTests.swift */,
@@ -432,7 +441,7 @@
 		2B87C0122C31FE4B0008724A /* Ticker Watch AppTests */ = {
 			isa = PBXGroup;
 			children = (
-				2B87C0132C31FE4B0008724A /* Ticker_Watch_AppTests.swift */,
+				2B87C0132C31FE4B0008724A /* TickerWatchAppTests.swift */,
 			);
 			path = "Ticker Watch AppTests";
 			sourceTree = "<group>";
@@ -440,8 +449,8 @@
 		2B87C01C2C31FE4B0008724A /* Ticker Watch AppUITests */ = {
 			isa = PBXGroup;
 			children = (
-				2B87C01D2C31FE4B0008724A /* Ticker_Watch_AppUITests.swift */,
-				2B87C01F2C31FE4B0008724A /* Ticker_Watch_AppUITestsLaunchTests.swift */,
+				2B87C01D2C31FE4B0008724A /* TickerWatchAppUITests.swift */,
+				2B87C01F2C31FE4B0008724A /* TickerWatchAppUITestsLaunchTests.swift */,
 			);
 			path = "Ticker Watch AppUITests";
 			sourceTree = "<group>";
@@ -766,6 +775,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				6283141C86CEC15B04566DEC /* ActivitySessionTests.swift in Sources */,
+				2BADC2002CF0000000A1B2C3 /* ActivitySessionTests+HandOff.swift in Sources */,
+				2BADC2012CF0000000A1B2C3 /* ActivitySessionTests+PauseAndResume.swift in Sources */,
+				2BADC2022CF0000000A1B2C3 /* ActivitySessionTests+OtherAudio.swift in Sources */,
 				7D5F7B4114184D4ACF521C91 /* FakeRuntimeHost.swift in Sources */,
 				224C371E818F197CC42F8CA6 /* RecordingCuePlayer.swift in Sources */,
 				424A0AF193DBFA1D0832A448 /* RepScheduleTests.swift in Sources */,
@@ -840,7 +852,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2B87C0142C31FE4B0008724A /* Ticker_Watch_AppTests.swift in Sources */,
+				2B87C0142C31FE4B0008724A /* TickerWatchAppTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -848,8 +860,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2B87C0202C31FE4B0008724A /* Ticker_Watch_AppUITestsLaunchTests.swift in Sources */,
-				2B87C01E2C31FE4B0008724A /* Ticker_Watch_AppUITests.swift in Sources */,
+				2B87C0202C31FE4B0008724A /* TickerWatchAppUITestsLaunchTests.swift in Sources */,
+				2B87C01E2C31FE4B0008724A /* TickerWatchAppUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

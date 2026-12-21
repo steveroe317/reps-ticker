@@ -23,7 +23,7 @@ Vision Pro. Those aren't tested or supported.
 ```bash
 xcodebuild -project Ticker.xcodeproj -scheme Ticker-Development -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:TickerTests test
 xcodebuild -project Ticker.xcodeproj -scheme TickerWatch-Development -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' -only-testing:"Ticker Watch AppTests" test
-swiftlint --baseline .swiftlint.baseline
+swiftlint
 ```
 
 ## Architecture

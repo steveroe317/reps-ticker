@@ -1,5 +1,5 @@
 //
-//  Ticker_Watch_AppUITestsLaunchTests.swift
+//  TickerWatchAppUITestsLaunchTests.swift
 //  Ticker Watch AppUITests
 //
 //  Created by Steve Roe on 6/30/24.
@@ -8,9 +8,9 @@
 import XCTest
 
 @MainActor
-final class Ticker_Watch_AppUITestsLaunchTests: XCTestCase {
+final class TickerWatchAppUITestsLaunchTests: XCTestCase {
 
-    override class var runsForEachTargetApplicationUIConfiguration: Bool {
+    override static var runsForEachTargetApplicationUIConfiguration: Bool {
         true
     }
 

@@ -1,5 +1,5 @@
 //
-//  Ticker_Watch_AppTests.swift
+//  TickerWatchAppTests.swift
 //  Ticker Watch AppTests
 //
 //  Created by Steve Roe on 6/30/24.
@@ -8,7 +8,7 @@
 import XCTest
 @testable import Ticker_Watch_App
 
-final class Ticker_Watch_AppTests: XCTestCase {
+final class TickerWatchAppTests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
