@@ -25,6 +25,9 @@ Version 0.2, not yet released.
 - Requires iOS 26 and watchOS 26; built in the Swift 6 language mode.
 - The project follows dev-standards (standards files, `Config/` xcconfigs, `design/`, `LICENSE`).
 
+### Removed
+- The watch app no longer asks for HealthKit or declares background modes it doesn't use.
+
 ### Fixed
 - Speech recovers after an interruption (Siri, a call, a media-services reset) or a change
   of audio output.

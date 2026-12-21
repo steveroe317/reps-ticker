@@ -15,7 +15,6 @@ SKIP_INSTALL = YES
 // Standard for app targets: the main actor is the default isolation.
 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 
-CODE_SIGN_ENTITLEMENTS = Ticker Watch App/Ticker Watch App.entitlements
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_FILE = Ticker-Watch-App-Info.plist
 ENABLE_PREVIEWS = YES

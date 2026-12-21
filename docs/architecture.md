@@ -229,8 +229,11 @@ Check speech timing on the watch without Xcode's debugger (uncheck Debug executa
 scheme, or use a profiling build). With it attached, the first speech after launch can come
 many seconds late and some labels are skipped while the speech frameworks load.
 
-The watch Info.plist also lists `workout-processing` and the target carries a HealthKit
-entitlement, though no HealthKit API is used; whether either is still needed is unresolved.
+The watch app has no HealthKit entitlement, Health usage strings, `workout-processing` mode
+or `UIBackgroundModes: audio` (removed 2026-12-20). They were added before the extended runtime
+session and did nothing: `workout-processing` applies only to an `HKWorkoutSession`, which the
+app doesn't start, and speech plays because the session keeps the app running.
+`physical-therapy` is the only background mode the watch needs.
 
 Both platforms use text styles, so the UI follows Dynamic Type. The idle screen's buttons sit
 in a row where they fit and stack where they don't (the watch, large text sizes); `Menu` is
