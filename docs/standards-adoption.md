@@ -81,5 +81,8 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   - Schemes: `Ticker-Development`, `TickerWatch-Development` and `Ticker-Production`. The
     watch scheme is a third scheme because one scheme can't test both platforms; recorded
     under the watchOS exception in `CLAUDE.md`.
-- [ ] 5. Lint baseline
+- [x] 5. Lint baseline. SwiftLint 0.65.1 found 25 existing violations, none from the custom
+  `AGENTS.md` rules: `trailing_comma` 17, `type_name` 3, `static_over_final_class` 2,
+  `type_body_length` 1, `trailing_whitespace` 1, `empty_count` 1. They're recorded in
+  `.swiftlint.baseline`; `swiftlint --baseline .swiftlint.baseline` reports only new ones.
 - [ ] 6. Finish
