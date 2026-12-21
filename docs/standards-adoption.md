@@ -85,4 +85,29 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   `AGENTS.md` rules: `trailing_comma` 17, `type_name` 3, `static_over_final_class` 2,
   `type_body_length` 1, `trailing_whitespace` 1, `empty_count` 1. They're recorded in
   `.swiftlint.baseline`; `swiftlint --baseline .swiftlint.baseline` reports only new ones.
-- [ ] 6. Finish
+- [x] 6. Finish (2026-12-20). Commits on `adopt-standards`: `7486a06` template, `8c53e06`
+  docs, `d93e509` build settings, `4886c1f` lint baseline. Not merged; merging is the
+  owner's decision.
+
+## Verified
+
+- Effective build settings diffed for all 6 targets × Debug/Release after steps 2 and 4.
+- `Ticker-Development`: all 103 iOS unit tests pass on an iPhone 17 simulator.
+- `TickerWatch-Development`: watch unit tests pass on an Apple Watch Series 11 simulator.
+- `Ticker-Production`: unsigned Release archive succeeds; the archived `Info.plist` has
+  version 0.2 (1), `ITSAppUsesNonExemptEncryption = NO`, and the embedded watch app.
+- Opened, built and run in Xcode by the owner.
+- Not run: UI tests, signed builds on a device.
+
+## Remaining
+
+- **dev-standards v2.0.0:** this app follows the untagged commit `82c0393`. When v2.0.0 is
+  tagged, run `/dev-standards:conform` to move `_commit` to the tag.
+- **App icon** (gap 15): rebuild it in Icon Composer as an `AppIcon.icon` for both targets,
+  then remove the PNG exception from `CLAUDE.md`. Settle the SF Symbols question in
+  `docs/app-store-readiness.md` (B4) at the same time.
+- **Lint:** 25 baselined findings. The 18 `trailing_comma` and `trailing_whitespace` ones
+  can go with `swiftlint --fix` in a separate commit; the rest need a look.
+- **Release tag:** 0.1 shipped to TestFlight without a tag. Tag each release from now on.
+- **`handbook/adoption.md`** in dev-standards: tick off the reps-ticker items, and record the
+  third scheme for watch apps as a lesson for the template.
