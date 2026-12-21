@@ -101,8 +101,8 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
 
 ## Remaining
 
-- **dev-standards v2.0.0:** this app follows the untagged commit `82c0393`. When v2.0.0 is
-  tagged, run `/dev-standards:conform` to move `_commit` to the tag.
+- ~~**dev-standards v2.0.0**~~: done 2026-12-20 with `/dev-standards:conform`. The template
+  was unchanged from `82c0393`, so only `_commit` moved to `v2.0.0`.
 - **App icon** (gap 15): rebuild it in Icon Composer as an `AppIcon.icon` for both targets,
   then remove the PNG exception from `CLAUDE.md`. Settle the SF Symbols question in
   `docs/app-store-readiness.md` (B4) at the same time.
