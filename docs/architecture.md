@@ -7,7 +7,7 @@ Ticker is a focused exercise timer built for Hybrid Calisthenics-style 6-second 
 look at the screen. It has an iOS/iPadOS app and a watchOS app that share nearly all their code
 through `Core/`.
 
-Rest and stretch timers run alongside reps. See `plans/add-timers.md`.
+Rest and stretch timers run alongside reps. See `docs/plans/add-timers.md`.
 
 Toolchain: Swift 6 language mode, iOS 26 and watchOS 26, with MainActor default actor
 isolation on both app targets.

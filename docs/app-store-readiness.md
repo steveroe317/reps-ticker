@@ -130,7 +130,7 @@ The SF Symbols license **forbids using symbols, or confusingly similar glyphs, i
 and logos**. The app already uses `figure.core.training` on screen, which is allowed. The
 icon is not.
 
-**Fix:** check the source (`Icons/Ticker Icon.pxd`). If the figure was taken or traced from
+**Fix:** check the source (`design/app-icon/ticker-icon.pxd`). If the figure was taken or traced from
 an SF Symbol, redraw it. If it is original, nothing to do. Either way, while the icon is
 being touched, see A3.
 

@@ -1,0 +1,19 @@
+# Managed by dev-standards. `copier update` merges template changes into this file.
+# Add app-specific entries at the bottom, under "App-specific".
+
+# Design sources and images: never diff or merge as text.
+*.pxd binary
+*.psd binary
+*.afdesign binary
+*.sketch binary
+*.fig binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.heic binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.pdf binary
+
+# App-specific

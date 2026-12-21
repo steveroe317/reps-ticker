@@ -1,0 +1,69 @@
+# Adopting dev-standards
+
+Audit of Ticker against dev-standards (`~/apps/dev-standards`, v1.2.0 plus the unreleased
+2.0.0 design-assets changes), done 2026-12-20 on the `adopt-standards` branch. Each gap is
+tagged with the adoption layer that fixes it, its effort (S/M/L) and its risk.
+
+Baseline build settings, taken before any change for all 6 targets × Debug/Release, are in
+the session scratchpad (`before/<Target>-<Config>.txt`).
+
+## Current state
+
+- Targets: `Ticker` (iPhone + iPad, iOS 26.0), `Ticker Watch App` (watchOS 26.0, embedded),
+  and a unit and UI test target for each. Shared code lives in `Core/`.
+- Every build setting lives in `project.pbxproj`. There are no `.xcconfig` files.
+- Schemes: `Ticker` and `Ticker Watch App`, both shared.
+- Not shipped yet: no tags, version 0.2 (build 1). `docs/app-store-readiness.md` targets the
+  first TestFlight upload.
+- `docs/architecture.md`, `docs/code-reviews/YYYY-MM-DD.md` and `docs/app-store-readiness.md`
+  already follow the standard layout.
+
+## Gaps
+
+| # | Gap | Layer | Effort | Risk |
+|---|---|---|---|---|
+| 1 | No `STANDARDS.md`, `SCHEMES.md`, `.swiftlint.yml`, `.gitattributes`, `.copier-answers.yml`, `Config/` | 2 Template | S | Low |
+| 2 | `.gitignore` is GitHub's Xcode template; replace with the managed one | 2 Template | S | Low |
+| 3 | `xcuserdata/` is ignored but two files under it are tracked (`Breakpoints_v2.xcbkptlist`, `xcschememanagement.plist`). Stop tracking them | 2 Template | S | Low |
+| 4 | `plans/` → `docs/plans/`; update the references in `docs/architecture.md` (the code reviews are never edited, so their old paths stay) | 2 Template | S | Low |
+| 5 | `Icons/Ticker Icon.pxd` → `design/app-icon/ticker-icon.pxd`. Delete `Icons/Ticker Icon.png`, which is byte-identical to the PNG in both asset catalogs. Add `design/README.md`. Update the path in `docs/app-store-readiness.md` | 2 Template | S | Low |
+| 6 | No `LICENSE` | 2 Template | S | Low |
+| 7 | No `CHANGELOG.md`; start it at 0.2 from git history, with `[Unreleased]` on top | 3 Docs | S | Low |
+| 8 | `CLAUDE.md` only imports `AGENTS.md`; reshape to the template (imports, platforms, commands, exceptions) | 3 Docs | S | Low |
+| 9 | All build settings in `project.pbxproj`; move them to `Config/` and empty the `buildSettings` blocks | 4 Build settings | L | Medium: a dropped setting can break signing, the watch embed or tests. Caught by the before/after diff |
+| 10 | Version numbers disagree: app and watch app 0.2, test targets 1.0. Set once in `Project-App.xcconfig` | 4 Build settings | S | Low |
+| 11 | Test targets use team `UU7QAR4ZXB`; the app targets use `D566793B9V` | 4 Build settings | S | Low: test bundles are signed locally only |
+| 12 | Test bundle IDs are `com.roedesigns.scanners.*` (a copy-paste leftover); rename to `com.roedesigns.fitness.Ticker.*` | 4 Build settings | S | Low: test bundle IDs aren't published |
+| 13 | Schemes are per target, not `Ticker-Development` / `Ticker-Production` | 4 Build settings | M | Low |
+| 14 | No SwiftLint baseline; SwiftLint is installed | 5 Lint | S | Low |
+| 15 | The app icon is a flat PNG in two asset catalogs, not an Icon Composer `AppIcon.icon` | (later) | M | Low |
+
+## Proposed exceptions
+
+1. **Separate watchOS target.** watchOS can't share the multiplatform target, so "single
+   multiplatform target" in `SCHEMES.md` applies only to iOS/iPadOS. The watch target's
+   xcconfig sets its own `SDKROOT`, `SUPPORTED_PLATFORMS` and `TARGETED_DEVICE_FAMILY`.
+2. **App icon stays a PNG** until it's rebuilt in Icon Composer (gap 15).
+3. **Shipped platforms: iOS, iPadOS, watchOS.** The app target also has Xcode's defaults
+   "Designed for iPad" on Mac and on Apple Vision Pro (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD`,
+   `SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD` = YES). They're kept as is, but aren't tested.
+## Decisions (2026-12-20)
+
+- Exceptions 1–3 accepted.
+- Schemes: create `Ticker-Development` and `Ticker-Production` and remove the per-target
+  schemes (gap 13). No exception needed.
+- LICENSE: MIT, with the "Artwork" paragraph.
+- Mac and Vision Pro "Designed for iPad" availability: kept as is.
+
+## Progress
+
+- [x] 0. Branch, baseline build settings
+- [x] 1. Audit (this file)
+- [x] 2. Template files. Copier run from dev-standards `82c0393` (`--vcs-ref HEAD`; v1.2.0
+  plus the untagged design-assets changes), so `_commit` is `v1.2.0-2-g82c0393`. Run
+  `/dev-standards:conform` once v2.0.0 is tagged. `Config/` is created but not yet set as
+  base configurations, so effective build settings are unchanged (all 12 diffs empty).
+- [ ] 3. CLAUDE.md and docs
+- [ ] 4. Build settings
+- [ ] 5. Lint baseline
+- [ ] 6. Finish
