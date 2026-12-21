@@ -12,3 +12,8 @@ It was created to count reps for the
 fitness routine.
 
 Ticker runs on iPhones, iPads, and Apple Watches. It is written in Swift for SwiftUI.
+
+## Support and privacy
+
+- [Privacy policy](docs/privacy-policy.md)
+- [Support page](docs/support.md)

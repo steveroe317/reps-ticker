@@ -70,7 +70,7 @@ background-audio mode (B2), and no privacy policy or support URL (B3).
 |---|---|---|
 | B1 HealthKit on the watch | Blocker | **Resolved** (`993d8a9`). The entitlement, both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes: audio` are gone, audio continues wrist-down on a watch, and HealthKit is off on the App ID (R6). |
 | B2 iPhone background audio | Blocker | **Open.** Needs the device test below. |
-| B3 Privacy policy and support URL | Blocker | **Open.** No `docs/privacy-policy.md` or `docs/support.md`. |
+| B3 Privacy policy and support URL | Blocker | **Open.** `docs/privacy-policy.md` and `docs/support.md` written 2026-12-21; not yet published. |
 | B4 Icon figure and the SF Symbols license | Blocker | **Resolved.** The figure is original artwork (`design/app-icon/notes.md`). |
 | C2 Export compliance | Warning | **Resolved.** `ITSAppUsesNonExemptEncryption = NO` is in the built app. |
 | C3 Privacy manifest | Recommended | Still recommended; still not required. |
@@ -100,6 +100,9 @@ Must be fixed before external TestFlight or App Store review.
   personal data…") and `docs/support.md` (what the app does, a contact email), without
   tables. Publish both with `/dev-standards:sites-page` and enter the URLs in App Store
   Connect.
+  **Progress (2026-12-21):** both docs are written, using ZoneScope's as a model. Still to do:
+  publish them at `https://www.roedesigns.com/reps-ticker/privacy-policy` and
+  `…/reps-ticker/support`, and enter the URLs in App Store Connect.
 
 ## Review survivability risks
 
@@ -153,8 +156,8 @@ Must be fixed before external TestFlight or App Store review.
 | Screenshots (each required size) | ❌ | None yet (A1). Required: iPhone 6.9" (1320 × 2868), iPad 13" (2064 × 2752), Apple Watch (416 × 496 on Series 11). The simulators above produce exactly these sizes. Show running states (reps, rest, a hold, paused), not the idle screen. Keep them in `design/store/ios/`. |
 | App Preview | Recommended | A2: the app is about sound; a 15–30 s preview with captions shows it. |
 | Description and keywords | ❌ | None in the repo (A4). The draft below is still accurate. |
-| Privacy policy URL | ❌ | B3. |
-| Support URL | ❌ | B3. |
+| Privacy policy URL | ❌ | B3. Source in `docs/privacy-policy.md`; planned URL `https://www.roedesigns.com/reps-ticker/privacy-policy`, not yet live. |
+| Support URL | ❌ | B3. Source in `docs/support.md`; planned URL `https://www.roedesigns.com/reps-ticker/support`, not yet live. |
 | Age rating | To do | Answer the questionnaire, including Shared Location and Dating and Relationships (both "no"). Expect 4+. Required for every app by 2027-01-12. |
 | Category | ✅ | `public.app-category.healthcare-fitness`; match it in App Store Connect. |
 
@@ -232,7 +235,6 @@ verified on a watch; the iPhone background behavior depends on B2.
 
 ## Documentation gaps for release
 
-- No `docs/privacy-policy.md` or `docs/support.md` (B3).
 - No release runbook; `/dev-standards:release` and this file cover it for now.
 - `docs/architecture.md` now records the HealthKit decision (B1). It still says only a manual
   lock suspends the iPhone app (B2); update that once B2 is decided.
@@ -245,7 +247,7 @@ verified on a watch; the iPhone background behavior depends on B2.
    internal TestFlight. Both App IDs are registered, with HealthKit off.
 2. Run the internal test script; settle iPhone background audio (B2) and the Siri cue issues
    (M1, M2).
-3. Write and publish the privacy policy and support page (B3); answer the age rating, App
+3. Publish the privacy policy and support page (B3; the text is written); answer the age rating, App
    Privacy and EU trader questions.
 4. Pin the speech voice (R5); fix button contrast and hide the decorative symbol (R4); add a
    `ScrollView` on iOS (C4).
