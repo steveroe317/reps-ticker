@@ -42,6 +42,3 @@ Deliberate differences from dev-standards. Agents must not "fix" these.
   scheme, Xcode won't run it on a watch destination, and on an iPhone destination it skips
   the watch tests. `Ticker-Development` covers the iOS app (which embeds the watch app) and
   its tests; `Ticker-Production` archives the iOS app.
-- **App icon is a PNG** (2026-12-20). Both targets ship `Ticker Icon.png` from an asset
-  catalog, not an Icon Composer `AppIcon.icon`, until the icon is rebuilt. Its source is
-  `design/app-icon/ticker-icon.pxd`.

@@ -9,17 +9,15 @@ One row per shipped graphic.
 
 | Graphic | Ships as | Source | Tool and version | How to regenerate |
 |---|---|---|---|---|
-| App icon | `Ticker Icon.png` in `Ticker/Assets.xcassets/AppIcon.appiconset/` and `Ticker Watch App/Assets.xcassets/AppIcon.appiconset/` (the same file in both) | `app-icon/ticker-icon.pxd` | Pixelmator Pro (version not recorded) | Open the `.pxd`, export a 1024×1024 PNG, and copy it over the PNG in both asset catalogs |
-
-The icon is a flat PNG rather than an Icon Composer `AppIcon.icon`. That's a recorded
-exception in `CLAUDE.md` until the icon is rebuilt.
+| App icon | `Ticker/AppIcon.icon`, used by both the iOS app and the watch app | The `.icon` itself. Its layers, `ticker-hexagon.svg` and `ticker-pushup.svg`, are exported from `app-icon/ticker-icon.pxd` | Icon Composer (Xcode 27.3); Pixelmator Pro 3.8 for the `.pxd` and SVG exports | Edit `Ticker/AppIcon.icon` in Icon Composer. To change a shape, edit the `.pxd`, export the layer as SVG, and replace the file in `Ticker/AppIcon.icon/Assets/` |
 
 ## Decisions
 
 Which exploration became each shipped graphic, newest first.
 
-- 2026-03-12: the app icon was made as `Ticker Icon.pxd`, renamed `app-icon/ticker-icon.pxd`
-  on 2026-12-20. No explorations were kept.
+- 2026-12-20: the app icon is `app-icon/explorations/ticker-icon-c.icon` with higher contrast
+  (draft d), rebuilt in Icon Composer from the `.pxd`'s shapes. It replaced the flat PNG icon
+  made in 2024. Why the other drafts lost is in `app-icon/notes.md`.
 
 ## Store and site art
 

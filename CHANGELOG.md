@@ -20,6 +20,8 @@ Version 0.2, not yet released.
 - Other audio is lowered only while a cue plays, not for the whole activity.
 - The audio session starts without blocking the main thread.
 - The watch waits longer before counting, so speech has time to start.
+- New app icon made in Icon Composer, with Liquid Glass and dark, clear and tinted
+  appearances on iPhone, iPad and Apple Watch.
 - Requires iOS 26 and watchOS 26; built in the Swift 6 language mode.
 - The project follows dev-standards (standards files, `Config/` xcconfigs, `design/`, `LICENSE`).
 
