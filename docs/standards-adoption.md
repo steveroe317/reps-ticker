@@ -86,8 +86,8 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
   `type_body_length` 1, `trailing_whitespace` 1, `empty_count` 1. They're recorded in
   `.swiftlint.baseline`; `swiftlint --baseline .swiftlint.baseline` reports only new ones.
 - [x] 6. Finish (2026-12-20). Commits on `adopt-standards`: `7486a06` template, `8c53e06`
-  docs, `d93e509` build settings, `4886c1f` lint baseline. Not merged; merging is the
-  owner's decision.
+  docs, `d93e509` build settings, `4886c1f` lint baseline. Fast-forwarded into `main`
+  on 2026-12-20.
 
 ## Verified
 
