@@ -15,9 +15,10 @@ One row per shipped graphic.
 
 Which exploration became each shipped graphic, newest first.
 
-- 2026-12-20: the app icon is `app-icon/explorations/ticker-icon-c.icon` with higher contrast
-  (draft d), rebuilt in Icon Composer from the `.pxd`'s shapes. It replaced the flat PNG icon
-  made in 2024. Why the other drafts lost is in `app-icon/notes.md`.
+- 2026-12-20: the app icon is draft d, rebuilt in Icon Composer from the `.pxd`'s shapes. It
+  started as a copy of draft c (`app-icon/explorations/ticker-icon-c.icon`) with higher-contrast
+  colors. It replaced the flat PNG icon made in 2024. The changes from c, and why the other
+  drafts lost, are in `app-icon/notes.md`.
 
 ## Store and site art
 

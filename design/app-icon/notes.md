@@ -22,19 +22,34 @@ figure was taken or traced from an SF Symbol and concluded "If it is original, n
 do." The SF Symbols license also covers glyphs confusingly similar to symbols, so keep the
 figure visibly its own design (four bars, not a symbol's head-and-limbs shapes).
 
-## Shipped design (draft d, 2026-12-20)
+## Shipped design
 
-Draft c (`explorations/ticker-icon-c.icon`) with higher contrast. Colors are `srgb:`.
+`Ticker/AppIcon.icon` is draft d, chosen on 2026-12-20. Draft d started as a copy of draft c
+(`explorations/ticker-icon-c.icon`) and changes only colors, opacity and translucency, for
+contrast. The layers, their scale (0.85) and the shadows are the same as c's.
 
-| Appearance | Background | Hexagon | Figure |
+The table gives the shipped icon's (draft d's) settings, with c's value where d differs.
+d stores every color as `srgb:`; c stored its Tinted whites as `extended-srgb:` (the same
+color).
+
+| Appearance | Part | Shipped (d) | Draft c, if different |
 |---|---|---|---|
-| Default | Automatic gradient from `#3DD34E` | `#1A6A9F` (from the SVG) | `#383A3E` (from the SVG) |
-| Dark | System dark | Automatic gradient from `#4F9BD9` | `#D9DCE1` |
-| Tinted | System | White, 85% opacity | White |
+| Default | Background | Automatic gradient from `#3DD34E` | `#269739` |
+| Default | Hexagon | `#1A6A9F` (from the SVG) | |
+| Default | Figure | `#383A3E` (from the SVG) | |
+| Dark | Background | System dark | |
+| Dark | Hexagon | Automatic gradient from `#4F9BD9` | `#1A6A9F` |
+| Dark | Figure | `#D9DCE1` | `#8D929C` |
+| Dark | Translucency | Figure 0.05, hexagon 0.1 | Figure 0.15, hexagon 0.25 |
+| Tinted | Hexagon | White, 85% opacity, translucency 0.2 | 55% opacity, translucency 0.45 |
+| Tinted | Figure | White | |
 
-Contrast (WCAG): Default hexagon 3.0:1 and figure 5.8:1 on the green; Dark hexagon 5.7:1 and
-figure 12.4:1 on near-black. Both layers have glass off; dark translucency is low (figure
-0.05, hexagon 0.1) so the colors stay solid. Both layers are scaled to 0.85.
+Contrast (WCAG) of the shipped icon, with c's in brackets:
+
+- Default, on the green: hexagon 3.0:1 (1.5:1), figure 5.8:1 (3.0:1).
+- Dark, on near-black: hexagon 5.7:1 (2.9:1), figure 12.4:1 (5.5:1).
+
+Both layers have glass off.
 
 ## Explorations
 
