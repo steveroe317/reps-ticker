@@ -27,6 +27,6 @@ None yet.
 
 ## Licensing
 
-`LICENSE` doesn't cover this artwork (see its "Artwork" paragraph). The icon's figure is
-drawn in the SF Symbols `figure.*` style; whether it was traced from a symbol is open
-(`docs/app-store-readiness.md`, B4).
+`LICENSE` doesn't cover this artwork (see its "Artwork" paragraph). The app icon is
+original: its figure resembles the SF Symbols `figure.*` style but wasn't taken or traced
+from a symbol. Details in `app-icon/notes.md`.

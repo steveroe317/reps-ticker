@@ -104,8 +104,9 @@ the session scratchpad (`before/<Target>-<Config>.txt`).
 - ~~**dev-standards v2.0.0**~~: done 2026-12-20 with `/dev-standards:conform`. The template
   was unchanged from `82c0393`, so only `_commit` moved to `v2.0.0`.
 - **App icon** (gap 15): rebuild it in Icon Composer as an `AppIcon.icon` for both targets,
-  then remove the PNG exception from `CLAUDE.md`. Settle the SF Symbols question in
-  `docs/app-store-readiness.md` (B4) at the same time.
+  then remove the PNG exception from `CLAUDE.md`. The SF Symbols question
+  (`docs/app-store-readiness.md`, B4) is settled: the figure is original (2026-12-20,
+  `design/app-icon/notes.md`).
 - ~~**Lint**~~: done 2026-12-20. The 18 `trailing_comma` and `trailing_whitespace` findings
   were fixed with `swiftlint --fix`. Then the last 7: the watch test classes and files were
   renamed (`TickerWatchAppTests`, `TickerWatchAppUITests`, `TickerWatchAppUITestsLaunchTests`),
