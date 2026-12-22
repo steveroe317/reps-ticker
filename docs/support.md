@@ -4,8 +4,7 @@
 > hosted at a public URL and entered in App Store Connect as the Support URL (Guideline 1.5).
 > It is hosted at https://www.roedesigns.com/reps-ticker/support (published 2026-12-21). Keep
 > this file and the hosted page in sync, and keep the answers in step with the app:
-> `docs/architecture.md` describes the cadence, cues, and Siri phrases. Revise "Can I lock my
-> iPhone?" once iPhone background audio (B2 in `docs/app-store-readiness.md`) is settled.
+> `docs/architecture.md` describes the cadence, cues, and Siri phrases.
 
 Ticker is an exercise timer that counts slow reps, rest periods, and stretch holds out loud,
 so you can keep your eyes on your form. It runs on iPhone, iPad, and Apple Watch.
@@ -87,8 +86,15 @@ time. If watchOS ends it after that, Ticker stops as if you had tapped **Stop**.
 
 ### Can I lock my iPhone?
 
-Ticker keeps the screen on while an activity runs, so you don't need to touch the phone. Leave
-Ticker on screen until you're done.
+Not while an activity runs. On iPhone and iPad, Ticker works only while it's on screen, and it
+keeps the screen on so you don't need to touch the phone. If you lock the phone, switch apps,
+or answer a call:
+
+- a stretch pauses where it is; tap **Resume** when you're back;
+- reps stop, and your count is kept as Last Reps;
+- a rest keeps time, but you won't hear its cues until you come back.
+
+On Apple Watch, Ticker keeps going with your wrist down.
 
 ### Does Ticker record my workouts or save them to Health?
 

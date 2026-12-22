@@ -6,7 +6,7 @@
 import Testing
 @testable import Ticker
 
-/// Pausing and resuming a stretch, the pause limit, and the real clock.
+/// Pausing and resuming a stretch, the pause limit, the real clock, and leaving the app.
 extension ActivitySessionTests {
     @Test func pausingAStretchShowsWhereItStopped() {
         session.startStretch(hold: .fifteen)
@@ -138,5 +138,49 @@ extension ActivitySessionTests {
         #expect(cues.played == [.speak("rest"), .speak("rest finished")])
         #expect(session.lastReps == 1)
         #expect(host.relinquishCount == 2)
+    }
+
+    @Test func leavingTheAppPausesAStretch() {
+        session.startStretch(hold: .fifteen)
+        session.advance(to: 11)
+        cues.reset()
+        session.appDidEnterBackground()
+        #expect(session.isPaused)
+        #expect(session.detail == "Left 7 · Round 1 of 3")
+        #expect(cues.played == [.speak("paused"), .haptic(.stop)])
+        session.appDidEnterBackground()
+        #expect(cues.played == [.speak("paused"), .haptic(.stop)])
+    }
+
+    @Test func leavingTheAppStopsReps() {
+        session.startReps()
+        session.advance(to: 15)
+        cues.reset()
+        session.appDidEnterBackground()
+        #expect(!session.isActive)
+        #expect(session.lastReps == 2)
+        #expect(cues.played == [.speak("2 completed")])
+        #expect(host.relinquishCount == 1)
+    }
+
+    @Test func leavingTheAppKeepsARestRunning() {
+        session.startRest()
+        session.advance(to: 10)
+        cues.reset()
+        session.appDidEnterBackground()
+        #expect(session.isActive)
+        #expect(!session.isPaused)
+        #expect(session.label == "Rest")
+        #expect(cues.played.isEmpty)
+        session.advance(to: 90)  // Back in the app: the right time, missed cues skipped.
+        #expect(session.detail == "1:30")
+        #expect(cues.played == [.speak("one minute thirty")])
+    }
+
+    @Test func leavingTheAppWhileIdleDoesNothing() {
+        session.appDidEnterBackground()
+        #expect(!session.isActive)
+        #expect(cues.played.isEmpty)
+        #expect(host.acquireCount == 0)
     }
 }

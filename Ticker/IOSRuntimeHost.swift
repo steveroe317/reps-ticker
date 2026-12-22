@@ -9,10 +9,9 @@ import UIKit
 
 /// The iOS and iPadOS runtime host.
 ///
-/// The `audio` background mode keeps the app running while cues play, so timing can start at
-/// once. That only holds while sound is playing, and rests have 30-second silent gaps, so the
-/// screen is kept from auto-locking for the length of an activity. A manual lock can still
-/// suspend the app.
+/// Activities run while Ticker is on screen; the app has no background mode. The screen is kept
+/// from auto-locking for the length of an activity, and leaving the app pauses a stretch or
+/// stops reps (`ActivitySession.appDidEnterBackground()`). Timing can start at once.
 final class IOSRuntimeHost: RuntimeHost {
     let leadIn = 3
 

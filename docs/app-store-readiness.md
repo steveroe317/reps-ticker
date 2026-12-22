@@ -54,14 +54,14 @@ Store Connect accounts, and whether the name is available.
 B1 is resolved: the watch app no longer declares HealthKit, Health usage strings,
 `workout-processing` or background audio; on a watch the cues keep playing wrist-down; and
 HealthKit is off on the watch App ID (R6). B3 is resolved too: the privacy policy and support
-page are live and entered in App Store Connect. One blocker is left: the unverified iPhone
-background-audio mode (B2).
+page are live and entered in App Store Connect. B2 is resolved by removing the iPhone's
+background-audio mode (2026-12-21): the iPhone app now runs in the foreground only.
 
 | Goal | Ready? | What stands in the way |
 |---|---|---|
 | Internal TestFlight | Yes, after account setup | The App Store Connect record, archive and upload |
-| External TestFlight | No | B2; beta description and feedback email |
-| App Store | No | B2, screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
+| External TestFlight | No | Beta description and feedback email |
+| App Store | No | Screenshots (A1), metadata (A4), age rating, review notes; risks R1–R5 |
 
 ## Status since 2026-12-09
 
@@ -70,7 +70,7 @@ background-audio mode (B2).
 | ID | Then | Now |
 |---|---|---|
 | B1 HealthKit on the watch | Blocker | **Resolved** (`993d8a9`). The entitlement, both `NSHealth…` strings, `workout-processing` and the watch's `UIBackgroundModes: audio` are gone, audio continues wrist-down on a watch, and HealthKit is off on the App ID (R6). |
-| B2 iPhone background audio | Blocker | **Open.** Needs the device test below. |
+| B2 iPhone background audio | Blocker | **Resolved** 2026-12-21 by removing `UIBackgroundModes: audio`. It kept cues going only some of the time; leaving the app now pauses a stretch and stops reps. |
 | B3 Privacy policy and support URL | Blocker | **Resolved** 2026-12-21. Both pages are live on roedesigns.com and entered in App Store Connect. |
 | B4 Icon figure and the SF Symbols license | Blocker | **Resolved.** The figure is original artwork (`design/app-icon/notes.md`). |
 | C2 Export compliance | Warning | **Resolved.** `ITSAppUsesNonExemptEncryption = NO` is in the built app. |
@@ -85,7 +85,7 @@ background-audio mode (B2).
 
 Must be fixed before external TestFlight or App Store review.
 
-- [ ] **B2. iPhone background audio must work as declared, or go** (Guideline 2.5.4).
+- [x] **B2. iPhone background audio must work as declared, or go** (Guideline 2.5.4).
   `Ticker/Info.plist` declares `UIBackgroundModes: audio`, and reviewers check it by locking
   the phone. The session is deactivated in quiet stretches (code review M4), so rests and
   long holds may be suspended while locked.
@@ -93,6 +93,8 @@ Must be fixed before external TestFlight or App Store review.
   and a 60 s hold. If reps survive, keep the mode and say exactly how to hear it in the review
   notes. If nothing survives, remove the mode; the app keeps the screen awake while an
   activity runs, so it works in the foreground.
+  **Done 2026-12-21:** on a device, rests and holds went quiet when locked and reps did once,
+  so the mode is removed. Filling the gaps with silent audio would itself break 2.5.4.
 
 - [x] **B3. No privacy policy or support URL** (Guideline 5.1.1(i); required App Store
   Connect fields). Ticker collects nothing: no network calls, no analytics, no stored personal
@@ -142,7 +144,7 @@ Must be fixed before external TestFlight or App Store review.
 | SDK and toolchain | ✅ | Built with Xcode 27.3 (iOS 27 / watchOS 27 SDK), above the Xcode 26 / SDK 26 minimum. Deployment targets iOS 26 and watchOS 26. |
 | App icon (all platforms) | ✅ | `Ticker/AppIcon.icon` (Icon Composer) in both apps, compiled into each asset catalog with its layers; no placeholder icon. Source and notes in `design/app-icon/`. |
 | Usage-description strings | ✅ | None needed on either platform, and none declared. The watch's `NSHealth…` strings are gone (B1). |
-| Entitlements and capabilities | ⚠️ | The watch has no entitlements, and its only background mode is `physical-therapy`, which `WatchRuntimeHost` uses; wrist-down verified on a watch. iPhone background audio unverified (B2). |
+| Entitlements and capabilities | ⚠️ | The watch has no entitlements, and its only background mode is `physical-therapy`, which `WatchRuntimeHost` uses; wrist-down verified on a watch. The iPhone app has no background modes (B2). |
 | Privacy manifest | ⚠️ Recommended | None. No required-reason APIs or third-party SDKs, so not required; a minimal `PrivacyInfo.xcprivacy` (no tracking, no data, no reasons) is cheap. |
 | Export compliance key | ✅ | `ITSAppUsesNonExemptEncryption = NO` in the built app's `Info.plist`. |
 | Release build / production config | ✅ | `Ticker-Production` archives Release with no warnings; no debug-only code, test endpoints or network access. |
@@ -158,7 +160,7 @@ Must be fixed before external TestFlight or App Store review.
 | App Preview | Recommended | A2: the app is about sound; a 15–30 s preview with captions shows it. |
 | Description and keywords | ❌ | None in the repo (A4). The draft below is still accurate. |
 | Privacy policy URL | ✅ | `https://www.roedesigns.com/reps-ticker/privacy-policy`, from `docs/privacy-policy.md`. Live, loads signed out, and entered in App Store Connect (2026-12-21). |
-| Support URL | ✅ | `https://www.roedesigns.com/reps-ticker/support`, from `docs/support.md`. Live and entered in App Store Connect (2026-12-21). Revise its "Can I lock my iPhone?" answer once B2 is settled. |
+| Support URL | ✅ | `https://www.roedesigns.com/reps-ticker/support`, from `docs/support.md`. Live and entered in App Store Connect (2026-12-21). Its "Can I lock my iPhone?" answer was rewritten for B2 and must be republished. |
 | Age rating | To do | Answer the questionnaire, including Shared Location and Dating and Relationships (both "no"). Expect 4+. Required for every app by 2027-01-12. |
 | Category | ✅ | `public.app-category.healthcare-fitness`; match it in App Store Connect. |
 
@@ -187,7 +189,7 @@ Must be fixed before external TestFlight or App Store review.
   timer,workout,cadence,tempo,bodyweight,rest timer*
 
 Check the description against the build before publishing: "even with your wrist down" is
-verified on a watch; the iPhone background behavior depends on B2.
+verified on a watch; on iPhone, Ticker runs only on screen (B2).
 
 ## App Store Connect checklist
 
@@ -212,8 +214,8 @@ verified on a watch; the iPhone background behavior depends on B2.
 > tones at each phase (2 s engage, 1 s pause, 2 s back, 1 s pause). Tap **Rest** for a
 > 5-minute rest that announces elapsed time every 30 s. Tap **Hold**, choose 15 seconds, for
 > a left/right stretch routine; **Pause**/**Resume** are available during it.
-> *[Only if B2 is verified:]* During reps you can lock the phone; counting continues.
-> The screen stays awake while an activity runs.
+> The screen stays awake while an activity runs, and the iPhone app works in the foreground
+> only: leaving it pauses a stretch and stops reps.
 >
 > Apple Watch: open Ticker on the watch and tap Start. The app uses a physical-therapy
 > extended runtime session so cues continue with the wrist lowered.
@@ -227,7 +229,8 @@ verified on a watch; the iPhone background behavior depends on B2.
 
 1. Rep sets with music playing: is the music lowered for each cue and back up after?
 2. Rest and 60 s holds: are the cues on time, and does music come back up between them?
-3. Lock the iPhone during reps, then during a rest. Note exactly what you hear (B2).
+3. Lock the iPhone during a hold, reps and a rest: the hold pauses, reps stop with Last Reps
+   kept, and the rest shows the right time when you come back.
 4. Watch: reps, a rest and a stretch with the wrist down, with and without AirPods. Do the
    cues continue with the screen dark? (Passed on one watch on 2026-12-20.)
 5. Every Siri phrase, app closed and open, on phone and watch. Did you hear "paused",
@@ -237,8 +240,8 @@ verified on a watch; the iPhone background behavior depends on B2.
 ## Documentation gaps for release
 
 - No release runbook; `/dev-standards:release` and this file cover it for now.
-- `docs/architecture.md` now records the HealthKit decision (B1). It still says only a manual
-  lock suspends the iPhone app (B2); update that once B2 is decided.
+- `docs/architecture.md` records the HealthKit decision (B1) and the foreground-only iPhone
+  app (B2).
 - `README.md` describes only reps (code review D1); store copy will likely start from it.
 - The 0.1 TestFlight build was never tagged. Tag `v0.2.0` when 0.2 is uploaded (`STANDARDS.md`).
 
@@ -246,8 +249,7 @@ verified on a watch; the iPhone background behavior depends on B2.
 
 1. Reserve the name, create the App Store Connect record, archive and upload 0.2 (1) for
    internal TestFlight. Both App IDs are registered, with HealthKit off.
-2. Run the internal test script; settle iPhone background audio (B2) and the Siri cue issues
-   (M1, M2).
+2. Run the internal test script; settle the Siri cue issues (M1, M2).
 3. Answer the age rating, App Privacy and EU trader questions. (B3, the privacy policy and
    support page, is done.)
 4. Pin the speech voice (R5); fix button contrast and hide the decorative symbol (R4); add a

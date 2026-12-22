@@ -60,7 +60,7 @@ Core/                        Shared by both app targets
   TickerShortcuts.swift      AppShortcutsProvider: built-in Siri phrases for every intent
 Ticker/                      iOS target
   TickerApp.swift            Audio category; owns the ActivitySession
-  IOSRuntimeHost.swift       Keeps the screen from auto-locking; 3 s lead-in
+  IOSRuntimeHost.swift       Keeps the screen from auto-locking; 3 s lead-in; no background mode
   ContentView.swift          Text style and background for iOS
 Ticker Watch App/            watchOS target
   TickerApp.swift            TickerWatchApp: audio category; owns the session
@@ -105,7 +105,8 @@ Views ──read @Environment(ActivitySession.self)──> activity, label, deta
   `AppDependencyManager`, and every intent reads it with `@Dependency`, so an intent works
   even when it launches the app before any view exists. Starting reps, a rest, or a hold opens
   the app (`openAppWhenRun`), because the watch can only start its extended runtime session
-  while the app is active; pause, resume, and stop run in the background. Intents return no
+  while the app is active. Resume opens the app too, because the iPhone app can't run in the
+  background; pause and stop run in the background. Intents return no
   dialog: the app's own cues are the feedback, and hand-offs follow the same rules as the
   buttons. `TickerShortcuts` gives Siri built-in phrases:
 
@@ -116,6 +117,12 @@ Views ──read @Environment(ActivitySession.self)──> activity, label, deta
   | Start Hold | "Hold with Ticker", "Hold 30 seconds with Ticker", "Stretch with Ticker", "Stretch 30 seconds with Ticker" (Siri asks for the length if it's left out) |
   | Pause / Resume | "Pause Ticker", "Resume Ticker" |
   | Stop | "Stop Ticker" |
+- **Leaving the app (iOS).** The iPhone and iPad app runs only while it's on screen. When the
+  scene phase reaches `.background` (another app, the Home Screen, a lock, an answered call),
+  `TickerApp` calls `ActivitySession.appDidEnterBackground()`: a stretch pauses where it is,
+  reps stop as if Stop were tapped (Last Reps recorded), and a rest keeps real time, so when
+  the app runs again it shows the right elapsed time or finishes, skipping missed cues.
+  `.inactive` (Control Center, a call banner) changes nothing. The watch doesn't call it.
 
 ### Rep schedule
 
@@ -174,7 +181,7 @@ can be paused again the same way.
 
 | | iOS / iPadOS | watchOS |
 |---|---|---|
-| Runtime | `UIBackgroundModes: audio`; `IOSRuntimeHost` disables auto-lock for the activity, since iOS may suspend the app in a rest's silent gaps (a manual lock still can) | `WatchRuntimeHost` holds a `WKExtendedRuntimeSession` (`physical-therapy` background mode) for the whole activity |
+| Runtime | Foreground only: no background mode. `IOSRuntimeHost` disables auto-lock for the activity; leaving the app pauses a stretch and stops reps | `WatchRuntimeHost` holds a `WKExtendedRuntimeSession` (`physical-therapy` background mode) for the whole activity |
 | Lead-in | 3 s | 5 s, giving the speech synthesizer time to start |
 | Timing starts | immediately | when the extended runtime session starts; the first second's label and "ready" are shown and spoken at once |
 | Audio category | `.playback`, `.duckOthers` | `.playback`, `.duckOthers` |
@@ -224,6 +231,13 @@ session active.
 
 If watchOS ends the extended runtime session early, the session stops the activity as if the
 user had pressed Stop.
+
+The iPhone app has no `UIBackgroundModes: audio` (removed 2026-12-21). That mode keeps an app
+running only while it plays sound, and Ticker's cues have silent gaps, so iOS suspended it:
+always in rests and holds, now and then between rep cues. Filling the gaps with silent audio
+would misuse the mode (App Review guideline 2.5.4), and an `HKWorkoutSession` needs real
+workout tracking, which Ticker doesn't do. So activities run in the foreground; see "Leaving
+the app (iOS)".
 
 Check speech timing on the watch without Xcode's debugger (uncheck Debug executable in the
 scheme, or use a profiling build). With it attached, the first speech after launch can come

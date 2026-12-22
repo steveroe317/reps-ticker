@@ -13,6 +13,7 @@ import SwiftUI
 @main
 struct TickerApp: App {
     @State private var session: ActivitySession
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         do {
@@ -34,6 +35,12 @@ struct TickerApp: App {
         WindowGroup {
             ContentView()
                 .environment(session)
+                // Only leaving the app counts: Control Center or a call banner leave it inactive.
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .background {
+                        session.appDidEnterBackground()
+                    }
+                }
         }
     }
 }

@@ -141,6 +141,22 @@ final class ActivitySession {
         }
     }
 
+    /// Responds to the app leaving the screen. Without a way to keep running in the background,
+    /// an iPhone suspends the app, so a stretch pauses where it is and reps stop, recording
+    /// Last Reps. A rest keeps real time: when the app runs again it shows the right elapsed
+    /// time, or finishes, skipping the cues it missed. Only the iOS app calls this; the watch
+    /// keeps running wrist-down.
+    func appDidEnterBackground() {
+        switch activity {
+        case .stretch:
+            pause()
+        case .reps:
+            stop()
+        case .rest, nil:
+            break
+        }
+    }
+
     /// Resumes a paused activity: says "resuming", then continues as the schedule's
     /// `resuming(at:)` describes — for a stretch hold, a Ready countdown and then the second it
     /// was paused at.

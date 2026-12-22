@@ -191,7 +191,6 @@
 		2B0F2DAD2CD56B1B00210793 /* StartCounting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartCounting.swift; sourceTree = "<group>"; };
 		2B11314A2C95F7B50017CB01 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		2B195B492CD5882100313A2C /* StopCounting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopCounting.swift; sourceTree = "<group>"; };
-		2B2DD8952C361F4800EE74A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2B2DD8A12C3650E400EE74A2 /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		2B87BFD72C31FE490008724A /* Ticker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ticker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B87BFDA2C31FE490008724A /* TickerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TickerApp.swift; sourceTree = "<group>"; };
@@ -370,7 +369,6 @@
 		2B87BFD92C31FE490008724A /* Ticker */ = {
 			isa = PBXGroup;
 			children = (
-				2B2DD8952C361F4800EE74A2 /* Info.plist */,
 				2B87BFDA2C31FE490008724A /* TickerApp.swift */,
 				2B87BFDC2C31FE490008724A /* ContentView.swift */,
 				2B87BFDE2C31FE4A0008724A /* Assets.xcassets */,

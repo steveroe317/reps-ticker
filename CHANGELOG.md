@@ -24,9 +24,12 @@ Version 0.2, not yet released.
   appearances on iPhone, iPad and Apple Watch.
 - Requires iOS 26 and watchOS 26; built in the Swift 6 language mode.
 - The project follows dev-standards (standards files, `Config/` xcconfigs, `design/`, `LICENSE`).
+- On iPhone and iPad, Ticker runs while it's on screen. Leaving it or locking the phone pauses a
+  stretch and stops reps; a rest keeps time. "Resume Ticker" opens the app.
 
 ### Removed
 - The watch app no longer asks for HealthKit or declares background modes it doesn't use.
+- The iPhone app's background audio mode, which kept cues going only some of the time.
 
 ### Fixed
 - Speech recovers after an interruption (Siri, a call, a media-services reset) or a change
