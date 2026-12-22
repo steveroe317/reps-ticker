@@ -2,7 +2,7 @@
 
 > **Note for maintainers:** this is the source text for the support page that must be
 > hosted at a public URL and entered in App Store Connect as the Support URL (Guideline 1.5).
-> It is hosted at https://www.roedesigns.com/reps-ticker/support (published 2026-12-21). Keep
+> It is hosted at https://www.roedesigns.com/reps-ticker/support (published 2026-12-21, updated 2026-12-22). Keep
 > this file and the hosted page in sync, and keep the answers in step with the app:
 > `docs/architecture.md` describes the cadence, cues, and Siri phrases.
 

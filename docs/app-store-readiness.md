@@ -160,7 +160,7 @@ Must be fixed before external TestFlight or App Store review.
 | App Preview | Recommended | A2: the app is about sound; a 15–30 s preview with captions shows it. |
 | Description and keywords | ❌ | None in the repo (A4). The draft below is still accurate. |
 | Privacy policy URL | ✅ | `https://www.roedesigns.com/reps-ticker/privacy-policy`, from `docs/privacy-policy.md`. Live, loads signed out, and entered in App Store Connect (2026-12-21). |
-| Support URL | ✅ | `https://www.roedesigns.com/reps-ticker/support`, from `docs/support.md`. Live and entered in App Store Connect (2026-12-21). Its "Can I lock my iPhone?" answer was rewritten for B2 and must be republished. |
+| Support URL | ✅ | `https://www.roedesigns.com/reps-ticker/support`, from `docs/support.md`. Live and entered in App Store Connect (2026-12-21). Republished 2026-12-22 with the "Can I lock my iPhone?" answer rewritten for B2. |
 | Age rating | To do | Answer the questionnaire, including Shared Location and Dating and Relationships (both "no"). Expect 4+. Required for every app by 2027-01-12. |
 | Category | ✅ | `public.app-category.healthcare-fitness`; match it in App Store Connect. |
 
